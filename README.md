@@ -4,7 +4,7 @@ I built a small inference runtime on PyTorch and Hugging Face to understand what
 
 ## Demo
 
-[Open the profiler](https://llm-inference-runtime.vercel.app/#/runtime). Playground runs real **distilgpt2 / CPU** inference; health reports the responding engine and cache status. Replay and committed benchmark exploration work without a backend. The recorded Qwen GPU comparison is a separate Colab experiment, not Vercel GPU hosting. Public cold starts can be slow; telemetry is per server instance. Use non-sensitive prompts.
+[Open the profiler](https://llm.amarasfaw.com/#/runtime). Playground runs real **distilgpt2 / CPU** inference; health reports the responding engine and cache status. Replay and committed benchmark exploration work without a backend. The recorded Qwen GPU comparison is a separate Colab experiment, not Vercel GPU hosting. Public cold starts can be slow; telemetry is per server instance. Use non-sensitive prompts.
 
 ## What it does
 
