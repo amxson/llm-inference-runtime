@@ -46,7 +46,7 @@ Draft/target had matching vocabulary/core BPE but different postprocessor/added-
 - Greedy uncached speculation isolates acceptance correctness from rollback/stochastic acceptance.
 - Raw artifacts retain failures, changed outputs, negative results and definitions. The summary copies source values/content hashes, not a cross-milestone leaderboard.
 
-Download-free tests and real model/network checks complement each other. Version bounds are simple, not a lockfile. Recorded Python/PyTorch/Transformers/thread counts matter. Deprecation warnings remain visible; passing now does not guarantee all future dependencies behave identically. No hosted CI result is claimed.
+Download-free tests and real model/network checks complement each other. Version bounds are simple, not a lockfile. Recorded Python/PyTorch/Transformers/thread counts matter. Deprecation warnings remain visible. [The runtime CI workflow](../.github/workflows/runtime-tests.yml) now runs download-free Python and frontend checks. The published CPU and GPU measurements come from the benchmark runs linked here.
 
 ## Phase 2: connecting caches to continuous admission
 
