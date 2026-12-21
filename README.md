@@ -6,7 +6,17 @@ I built a small Python runtime that generates text one token at a time using PyT
 
 ## Run locally
 
-Use Python 3.11+ and Node 22.12+ (24 recommended). In PowerShell, run these commands from the repository root.
+Use Python 3.11+ and Node 22.12+ (24 recommended). On Linux/macOS, run these commands from the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[server,test]"
+export LLM_RUNTIME_CORS_ORIGINS="http://127.0.0.1:5173,http://localhost:5173"
+python -m uvicorn llm_runtime.server:app --host 127.0.0.1 --port 8765
+```
+
+On Windows PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -16,11 +26,11 @@ $env:LLM_RUNTIME_CORS_ORIGINS="http://127.0.0.1:5173,http://localhost:5173"
 python -m uvicorn llm_runtime.server:app --host 127.0.0.1 --port 8765
 ```
 
-From the repository root in another terminal, run `cd frontend`, `npm ci`, then `npm run dev`. Open [the local profiler](http://127.0.0.1:5173/#/runtime). First load downloads distilgpt2 into the normal Hugging Face cache. On Linux/macOS use `source .venv/bin/activate` and `export LLM_RUNTIME_CORS_ORIGINS="http://127.0.0.1:5173,http://localhost:5173"`.
+From the repository root in another terminal, run `cd frontend`, `npm ci`, then `npm run dev`. Open [the local profiler](http://127.0.0.1:5173/#/runtime). First load downloads distilgpt2 into the normal Hugging Face cache.
 
 ## Demo
 
-[Open the profiler on Vercel](https://llm-inference-runtime.vercel.app/#/runtime). In Playground, submit a prompt to stream tokens from distilgpt2 on CPU. In Runtime, select **Live** to inspect the model calls or **Replay** to step through a recorded trace. Replay and the benchmark views work without the API. Cold starts can take time, and live telemetry describes the responding server instance. Use non-sensitive prompts.
+[Open the live profiler](https://llm.amarasfaw.com/#/runtime). In Playground, submit a prompt to stream tokens from distilgpt2 on CPU. In Runtime, select **Live** to inspect the model calls or **Replay** to step through a recorded trace. Replay and the benchmark views work without the API. Cold starts can take time, and live telemetry describes the responding server instance. Use non-sensitive prompts.
 
 ![Live profiler showing prompt prefill, one-token decode steps, and the released KV cache for a completed request](docs/images/final-runtime.jpg)
 
@@ -83,9 +93,9 @@ The [CPU cache-length sweep](benchmarks/results/cache_length_sweep_cpu.json) and
 <details>
 <summary>Local verification commands</summary>
 
-```powershell
+```bash
 python -m pytest -q
-python -m compileall -q src scripts tests
+python -m compileall -q src benchmarks scripts tests
 cd frontend
 npm test
 npm run typecheck

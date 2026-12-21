@@ -7,7 +7,7 @@ from runtime_fakes import FakeModel, FakeTokenizer
 
 
 def test_public_prefix_health_cors_snapshot_and_stream(monkeypatch):
-    monkeypatch.setenv("LLM_RUNTIME_CORS_ORIGINS", "https://llm-inference-runtime.vercel.app")
+    monkeypatch.setenv("LLM_RUNTIME_CORS_ORIGINS", "https://llm.amarasfaw.com")
     spec = importlib.util.spec_from_file_location("public_entrypoint", Path(__file__).parents[1] / "api/index.py")
     entrypoint = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(entrypoint)
@@ -20,7 +20,7 @@ def test_public_prefix_health_cors_snapshot_and_stream(monkeypatch):
         assert health.headers["content-type"].startswith("application/json")
         assert health.json()["status"] == "ok"
         assert health.json()["max_active"] == 1
-        cors = {"Origin":"https://llm-inference-runtime.vercel.app", "Access-Control-Request-Method":"POST", "Access-Control-Request-Headers":"content-type"}
+        cors = {"Origin":"https://llm.amarasfaw.com", "Access-Control-Request-Method":"POST", "Access-Control-Request-Headers":"content-type"}
         assert client.options("/api/generate/stream", headers=cors).headers["access-control-allow-origin"] == cors["Origin"]
         cors["Origin"] = "https://untrusted.example"
         assert "access-control-allow-origin" not in client.options("/api/generate/stream",headers=cors).headers
