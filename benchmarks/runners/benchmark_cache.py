@@ -11,7 +11,7 @@ from typing import Any
 import torch
 import transformers
 
-from llm_runtime.benchmark_naive import (
+from benchmarks.runners.benchmark_naive import (
     calculate_timing_metrics,
     summarize_runs,
     synchronize_device,

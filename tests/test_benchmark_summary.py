@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from llm_runtime.benchmark_summary import SOURCES, build_summary, canonical_sha256
+from benchmarks.runners.benchmark_summary import SOURCES, build_summary, canonical_sha256
 
 RESULTS = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
 

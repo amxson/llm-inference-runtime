@@ -9,7 +9,7 @@ import time
 import torch
 import transformers
 
-from llm_runtime.benchmark_naive import summarize_runs, timed_greedy_decode, validate_benchmark_parameters
+from benchmarks.runners.benchmark_naive import summarize_runs, timed_greedy_decode, validate_benchmark_parameters
 from llm_runtime.model_loader import DEFAULT_MODEL_NAME, load_model_and_tokenizer
 from llm_runtime.speculative_decode import DEFAULT_DRAFT, speculative_greedy_decode, verify_compatibility
 

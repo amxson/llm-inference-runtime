@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from llm_runtime.benchmark_continuous_cache import (
+from benchmarks.runners.benchmark_continuous_cache import (
     aggregate_pairs, assert_parity, batch_summary, run_benchmark, run_cohort, trace_accounting,
 )
 from test_cache_batch import tiny_gpt2

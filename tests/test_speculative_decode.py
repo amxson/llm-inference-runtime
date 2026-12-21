@@ -6,7 +6,7 @@ import torch
 
 from llm_runtime.greedy_decode import greedy_decode
 from llm_runtime.speculative_decode import speculative_greedy_decode, verify_compatibility
-from llm_runtime.benchmark_speculative import run_comparison
+from benchmarks.runners.benchmark_speculative import run_comparison
 from runtime_fakes import FakeTokenizer
 
 
@@ -103,7 +103,7 @@ def test_paired_benchmark_enforces_parity_and_records_order():
 
 
 def test_paired_benchmark_refuses_invalid_parity(monkeypatch):
-    import llm_runtime.benchmark_speculative as benchmark
+    import benchmarks.runners.benchmark_speculative as benchmark
     real = benchmark.speculative_greedy_decode
     def corrupted(*args, **kwargs):
         result = real(*args, **kwargs)

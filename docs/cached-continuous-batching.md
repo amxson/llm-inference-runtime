@@ -72,7 +72,7 @@ checks are separate:
 python scripts/check_cached_continuous.py
 python scripts/check_cached_http.py
 python scripts/record_portfolio_trace.py
-python -m llm_runtime.benchmark_continuous_cache --quiet-host --output benchmark_results/continuous-new.json
+python -m benchmarks.runners.benchmark_continuous_cache --quiet-host --output benchmark_results/continuous-new.json
 ```
 
 The HTTP check starts a temporary loopback TCP server and verifies concurrent

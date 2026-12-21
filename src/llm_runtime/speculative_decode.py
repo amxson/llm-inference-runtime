@@ -7,7 +7,7 @@ import time
 
 import torch
 
-from llm_runtime.benchmark_naive import calculate_timing_metrics, synchronize_device
+from llm_runtime.timing import calculate_timing_metrics, synchronize_device
 from llm_runtime.model_loader import DEFAULT_MODEL_NAME, load_model_and_tokenizer
 
 DEFAULT_DRAFT = "sshleifer/tiny-gpt2"

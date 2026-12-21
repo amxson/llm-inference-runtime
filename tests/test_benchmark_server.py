@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from llm_runtime.benchmark_server import aggregate_requests, measure_request, percentile, run_benchmark
+from benchmarks.runners.benchmark_server import aggregate_requests, measure_request, percentile, run_benchmark
 
 
 def record(success, latency, ttft, tokens):
@@ -53,7 +53,7 @@ def test_sse_measurement_and_failed_http_status_are_preserved():
 
 
 def test_concurrency_limit_is_real_and_result_schema_serializes(monkeypatch):
-    from llm_runtime import benchmark_server as module
+    from benchmarks.runners import benchmark_server as module
     active, maximum = 0, 0
     async def fake_measure(client, body, index):
         nonlocal active, maximum

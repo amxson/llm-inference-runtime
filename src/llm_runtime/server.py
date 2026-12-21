@@ -52,6 +52,31 @@ class ServingRuntime:
         self._published = {}
         self._publish()
 
+    def _last_batch_size(self) -> int:
+        if not self.engine.trace:
+            return 0
+        last_events = self.engine.trace[-1]["events"]
+        return last_events[-1]["batch_size"] if last_events else 0
+
+    def _max_observed_batch_size(self) -> int:
+        return max(
+            (event["batch_size"] for frame in self.engine.trace for event in frame["events"]),
+            default=0,
+        )
+
+    def _serialize_request_states(self) -> list[dict]:
+        return [
+            {
+                "request_id": state.request_id,
+                "status": state.status.value,
+                "generated_token_count": state.generated_token_count,
+                "logical_cache_length": (
+                    state.kv_cache.get_seq_length() if state.kv_cache is not None else 0
+                ),
+            }
+            for state in self.engine.requests.values()
+        ]
+
     def _publish(self):
         """Called only by the owning event loop, BETWEEN model forwards.
 
@@ -63,16 +88,13 @@ class ServingRuntime:
             "active_request_ids": [state.request_id for state in self.engine.active],
             "waiting_request_ids": [state.request_id for state in self.engine.waiting],
             "queue_depth": len(self.engine.waiting),
-            "batch_size": len(self.engine.active), "max_active": self.engine.max_active,
+            "batch_size": len(self.engine.active),
+            "max_active": self.engine.max_active,
             "model_forward_count": self.engine.model_forward_count,
-            "last_batch_size": self.engine.trace[-1]["events"][-1]["batch_size"] if self.engine.trace and self.engine.trace[-1]["events"] else 0,
-            "max_observed_batch_size": max(
-                (e["batch_size"] for item in self.engine.trace for e in item["events"]), default=0),
+            "last_batch_size": self._last_batch_size(),
+            "max_observed_batch_size": self._max_observed_batch_size(),
             "logical_allocator": None,
-            "requests": [{"request_id": state.request_id, "status": state.status.value,
-                          "generated_token_count": state.generated_token_count,
-                          "logical_cache_length": state.kv_cache.get_seq_length() if state.kv_cache is not None else 0}
-                         for state in self.engine.requests.values()],
+            "requests": self._serialize_request_states(),
             "traces": list(self.recent_traces),
         }
 

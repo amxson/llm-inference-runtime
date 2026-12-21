@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from llm_runtime import benchmark_cache_sweep as sweep
+from benchmarks.runners import benchmark_cache_sweep as sweep
 from runtime_fakes import FakeModel, FakeTokenizer
 
 

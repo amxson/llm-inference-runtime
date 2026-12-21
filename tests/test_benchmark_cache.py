@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from llm_runtime import benchmark_cache as benchmark
+from benchmarks.runners import benchmark_cache as benchmark
 from llm_runtime.cached_decode import cached_greedy_decode
 
 

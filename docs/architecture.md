@@ -146,7 +146,7 @@ Local benchmark CLIs measure token selection availability; the server CLI measur
 | Ragged cache adapter | `cache_batch.py` |
 | Logical capacity | `block_allocator.py` |
 | HTTP/event ownership | `server.py` |
-| Measurements/aggregation | `benchmark_*.py`, `benchmarks/results/*.json` |
+| Measurements/aggregation | `benchmarks/runners/benchmark_*.py`, `benchmarks/results/*.json` |
 
 Phase 2 connects continuous admission to real ragged cached storage. There is still no PagedAttention, physical block paging, custom CUDA kernel, tensor parallelism, or memory-aware eviction/swapping.
 
@@ -184,13 +184,13 @@ $body | curl.exe -N http://127.0.0.1:8765/generate/stream -H "Content-Type: appl
 Historical benchmark reproduction commands (keep new measurements separate from committed results):
 
 ```powershell
-python -m llm_runtime.benchmark_naive --device cpu --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/naive.json
-python -m llm_runtime.benchmark_cache --device cpu --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/cache.json
-python -m llm_runtime.benchmark_quantization --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/quantization.json
-python -m llm_runtime.benchmark_speculative --max-new-tokens 10 --draft-tokens 3 --warmup-runs 1 --runs 3 --output benchmark_results/speculative.json
+python -m benchmarks.runners.benchmark_naive --device cpu --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/naive.json
+python -m benchmarks.runners.benchmark_cache --device cpu --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/cache.json
+python -m benchmarks.runners.benchmark_quantization --max-new-tokens 10 --warmup-runs 1 --runs 3 --output benchmark_results/quantization.json
+python -m benchmarks.runners.benchmark_speculative --max-new-tokens 10 --draft-tokens 3 --warmup-runs 1 --runs 3 --output benchmark_results/speculative.json
 # With the local server already running:
-python -m llm_runtime.benchmark_server --url http://127.0.0.1:8765 --concurrency 1 2 4 --requests 16 --max-new-tokens 4 --warmup-runs 1 --output benchmark_results/serving.json
-python -m llm_runtime.benchmark_summary
+python -m benchmarks.runners.benchmark_server --url http://127.0.0.1:8765 --concurrency 1 2 4 --requests 16 --max-new-tokens 4 --warmup-runs 1 --output benchmark_results/serving.json
+python -m benchmarks.runners.benchmark_summary
 ```
 
 Base dependencies are torch and transformers; test extras add pytest/HTTPX and server extras add FastAPI/Uvicorn/HTTPX. Bounds are not a lockfile. First model load can take time/disk space; successful unauthenticated-Hub or Windows symlink warnings do not imply an inference error. Existing Starlette/HTTPX and quantization deprecation warnings remain visible. See [benchmark-method.md](benchmark-method.md) for the GPU measurement protocol and [postmortem.md](postmortem.md) for experimental tradeoffs.

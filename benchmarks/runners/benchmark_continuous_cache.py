@@ -13,7 +13,7 @@ import time
 import torch
 import transformers
 
-from llm_runtime.benchmark_cache_sweep import distribution, execution_order, host_observation, paired_ratios
+from benchmarks.runners.benchmark_cache_sweep import distribution, execution_order, host_observation, paired_ratios
 from llm_runtime.cached_continuous_batcher import CachedContinuousBatcher
 from llm_runtime.continuous_batcher import ContinuousBatcher
 from llm_runtime.model_loader import load_model_and_tokenizer
@@ -179,9 +179,15 @@ def main():
         parser.error("Output exists; prior measurements must not be overwritten.")
     root = Path(__file__).resolve().parents[2]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    files = ("benchmark_continuous_cache.py", "cached_continuous_batcher.py", "cache_batch.py",
-             "continuous_batcher.py", "batching.py", "model_loader.py")
-    hashes = {name: hashlib.sha256((Path(__file__).parent / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for name in files}
+    source_paths = {
+        "benchmark_continuous_cache.py": Path(__file__).parent / "benchmark_continuous_cache.py",
+        **{
+            name: root / "src" / "llm_runtime" / name
+            for name in ("cached_continuous_batcher.py", "cache_batch.py", "continuous_batcher.py", "batching.py", "model_loader.py")
+        },
+    }
+    hashes = {name: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+              for name, path in source_paths.items()}
     torch.set_num_threads(4)
     before = host_observation()
     started = datetime.now(timezone.utc).isoformat()

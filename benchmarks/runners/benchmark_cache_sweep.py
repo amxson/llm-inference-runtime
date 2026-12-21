@@ -13,8 +13,8 @@ import subprocess
 import torch
 import transformers
 
-from llm_runtime.benchmark_cache import DEFAULT_PROMPT, timed_cached_greedy_decode
-from llm_runtime.benchmark_naive import timed_greedy_decode
+from benchmarks.runners.benchmark_cache import DEFAULT_PROMPT, timed_cached_greedy_decode
+from benchmarks.runners.benchmark_naive import timed_greedy_decode
 from llm_runtime.model_loader import load_model_and_tokenizer
 
 METRICS = ("total_latency_ms", "ttft_ms", "mean_itl_ms", "generated_tokens_per_second")
@@ -177,8 +177,14 @@ def main():
         parser.error("Output exists; choose a new path to preserve prior measurements.")
     root = Path(__file__).resolve().parents[2]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    hashes = {name: hashlib.sha256((Path(__file__).parent / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-              for name in ("benchmark_cache_sweep.py", "benchmark_cache.py", "benchmark_naive.py", "model_loader.py")}
+    source_paths = {
+        "benchmark_cache_sweep.py": Path(__file__).parent / "benchmark_cache_sweep.py",
+        "benchmark_cache.py": Path(__file__).parent / "benchmark_cache.py",
+        "benchmark_naive.py": Path(__file__).parent / "benchmark_naive.py",
+        "model_loader.py": root / "src" / "llm_runtime" / "model_loader.py",
+    }
+    hashes = {name: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+              for name, path in source_paths.items()}
     torch.set_num_threads(4)
     before = host_observation()
     started = datetime.now(timezone.utc).isoformat()

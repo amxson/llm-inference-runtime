@@ -11,7 +11,7 @@ import torch
 import transformers
 from transformers.pytorch_utils import Conv1D
 
-from llm_runtime.benchmark_naive import summarize_runs, timed_greedy_decode, validate_benchmark_parameters
+from benchmarks.runners.benchmark_naive import summarize_runs, timed_greedy_decode, validate_benchmark_parameters
 from llm_runtime.model_loader import DEFAULT_MODEL_NAME, load_model_and_tokenizer
 
 

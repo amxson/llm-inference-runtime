@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import pytest
 import torch
 
-from llm_runtime import benchmark_naive as benchmark
+from benchmarks.runners import benchmark_naive as benchmark
 from llm_runtime.greedy_decode import greedy_decode
 
 

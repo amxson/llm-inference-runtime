@@ -3,7 +3,7 @@ import pytest
 from transformers import GPT2Config, GPT2LMHeadModel
 from transformers.pytorch_utils import Conv1D
 
-from llm_runtime.benchmark_quantization import convert_conv1d, prepare_quantized_model, run_experiment, weight_payload_bytes
+from benchmarks.runners.benchmark_quantization import convert_conv1d, prepare_quantized_model, run_experiment, weight_payload_bytes
 from runtime_fakes import FakeTokenizer
 
 

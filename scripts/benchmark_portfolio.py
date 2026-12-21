@@ -14,7 +14,7 @@ import time
 import httpx
 import torch
 
-from llm_runtime.benchmark_cache import run_comparison
+from benchmarks.runners.benchmark_cache import run_comparison
 from llm_runtime.model_loader import load_model_and_tokenizer
 
 
