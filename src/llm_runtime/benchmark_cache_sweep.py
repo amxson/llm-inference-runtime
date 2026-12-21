@@ -167,11 +167,12 @@ def host_observation():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--confirm-ac-quiet", action="store_true")
+    parser.add_argument("--quiet-host", action="store_true", help="Confirm host is plugged in and idle")
+    parser.add_argument("--confirm-ac-quiet", dest="quiet_host", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if not args.confirm_ac_quiet:
-        parser.error("Confirm AC power and pause heavy work with --confirm-ac-quiet.")
+    if not args.quiet_host:
+        parser.error("Confirm AC power and pause heavy work with --quiet-host.")
     if args.output.exists():
         parser.error("Output exists; choose a new path to preserve prior measurements.")
     root = Path(__file__).resolve().parents[2]
@@ -195,7 +196,7 @@ def main():
                               "torch_thread_count": torch.get_num_threads(), "torch_interop_thread_count": torch.get_num_interop_threads(),
                               "attention_implementation": model.config._attn_implementation,
                               "model_context_limit": model.config.max_position_embeddings},
-              "host": {"before": before, "after": after, "user_confirmed_ac_quiet": True,
+              "host": {"before": before, "after": after, "quiet_host": True,
                        "isolation": "No tests, builds or browser review during measurement; ordinary OS/background activity not controlled."},
               "config": {"prompt": DEFAULT_PROMPT, "generated_token_budgets": [32, 128, 512],
                          "length_execution_order": [32, 128, 512], "warmup_runs_per_mode_per_length": 2,

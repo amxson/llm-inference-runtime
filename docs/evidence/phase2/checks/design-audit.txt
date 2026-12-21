@@ -1,1 +1,0 @@
-Trace static design audit passed: 10 visual source files; approved palette, weights, radii, shadows; no decorative UI/icon/chart dependency.

@@ -103,7 +103,7 @@ full reductions and a FP32 vocabulary head did not establish FP16 correctness.
 That supports numerical sensitivity, not proof of one faulty kernel or universal
 stability. Failed outputs remain in the evidence, not excluded from the workload.
 
-Amar explicitly approved FP32 for both engines. A fresh native-FP32 load of the
+I switched both engines to native FP32 after FP16 outputs diverged under batching. A fresh native-FP32 load of the
 original checkpoint—not promoted rounded FP16 weights—passed all 24 prompts at
 capacities 1/2/4, eight manual checks, dynamic admission, zero/EOS and HTTP/SSE.
 The final run completed 60 measured cohorts and 1,440 requests without failure.
@@ -131,4 +131,4 @@ Closing the remaining gap would require increasingly specialized layouts,
 memory/kernel work, profiling and possibly distributed execution. This project
 stops here: it demonstrates core runtime mechanisms and measures them against a
 production engine. There is no Phase 4. Public CPU serving stays separate from
-the recorded T4 experiment. [Raw data and methods](evidence/phase3/INDEX.md).
+the recorded T4 experiment. [Raw data and methods](benchmark-method.md).

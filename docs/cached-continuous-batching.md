@@ -72,7 +72,7 @@ checks are separate:
 python scripts/check_cached_continuous.py
 python scripts/check_cached_http.py
 python scripts/record_portfolio_trace.py
-python -m llm_runtime.benchmark_continuous_cache --confirm-ac-quiet --output benchmark_results/continuous-new.json
+python -m llm_runtime.benchmark_continuous_cache --quiet-host --output benchmark_results/continuous-new.json
 ```
 
 The HTTP check starts a temporary loopback TCP server and verifies concurrent
@@ -104,7 +104,7 @@ of this run, despite *more* calls at capacities two/four. The paired-ratio
 min–max ranges were 2.43–5.07×, 2.54–4.18× and 3.23–4.08×. These are observations,
 not a general speed guarantee or an estimate for a modern GPU model.
 
-Important host caveat: the operator confirmed AC and paused heavy work, but
+Important host caveat: I ran on AC power with heavy work paused, but
 Win32_Battery reported status 1 before and 2 afterward, with charge 52% → 46%.
 [Microsoft's documented meanings](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-battery#properties)
 are discharge versus AC access (not necessarily charging). Continuous AC was

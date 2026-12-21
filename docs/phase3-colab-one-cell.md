@@ -3,7 +3,7 @@
 This is a **fresh-environment reproduction**, not a recovery cell for an
 already-running benchmark. Do not run it while a comparison is in progress.
 For the already installed environments use the [guarded continuation](phase3-fp32-comparison.md).
-Both engines use the user-approved native FP32 profile after the retained FP16
+Both engines use the native FP32 profile after the retained FP16
 failures; internal exact token parity is still mandatory. vLLM uses unmodified
 TRITON_ATTN with enforce-eager, not a best-tuned production configuration.
 
@@ -20,7 +20,7 @@ library paths are preserved. No apt install, base pip upgrade, premium GPU,
 public tunnel or paid infrastructure is requested. The new venv bootstrap
 does not use the failing `ensurepip` step.
 
-For an exact code snapshot set `COMMIT` to the full commit supplied in the chat.
+For an exact code snapshot set `COMMIT` to the target commit SHA.
 The default takes one recorded snapshot of `origin/main` before execution.
 Once execution starts, do not edit or update the checkout. If a stage fails,
 later stages stop and the launcher exports the available JSON/text evidence.
@@ -34,7 +34,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import os, subprocess, sys, uuid
 
-COMMIT = None  # Optional: full correction commit supplied in the chat.
+COMMIT = None  # Optional: pin a specific commit SHA.
 STOP_AFTER = "all"  # setup / correctness / smoke / all
 ROOT = Path("/content/llm-inference-runtime-phase3")
 ENV = os.environ.copy()  # Keep Colab's working NVIDIA driver-library paths.
@@ -73,10 +73,10 @@ with subprocess.Popen(command, cwd=ROOT, env=ENV, stdout=subprocess.PIPE,
 
 archive = RUN.parent / f"phase3-colab-{RUN_ID}.zip"
 if archive.exists():
-    print("Download this evidence ZIP and return it in the chat:", archive)
+    print("Saved evidence archive:", archive)
     from google.colab import files
     files.download(str(archive))
 if result:
-    raise RuntimeError("Workflow stopped at its first failure. Return the ZIP/logs; do not run later stages manually.")
-print("Requested stages passed. Return the ZIP for review; project signoff is still pending.")
+    raise RuntimeError("Workflow stopped at its first failure. Inspect the ZIP/logs; do not run later stages manually.")
+print("Requested stages passed. Archive exported for inspection.")
 ```

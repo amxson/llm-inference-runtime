@@ -242,7 +242,7 @@ async def run(args, gate, provenance):
               ]}
     if result["execution_policy"] == "fp32-math":
         result["limitations"].extend([
-            "User-approved FP32 comparison after repeated strict FP16 parity failures; this is NOT an FP16 performance result or a claim that FP16 was fixed.",
+            "Both engines ran in native FP32 after repeated strict FP16 parity failures; this is NOT an FP16 performance result or a claim that FP16 was fixed.",
             "Both engines load the original pinned checkpoint directly as FP32. Earlier promoted-FP16-weight controls cannot authorize this run.",
             "Our attention is math-only SDPA. vLLM uses its unmodified TRITON_ATTN backend with --enforce-eager (CUDA graphs/compilation disabled); not a best-tuned production-engine claim."])
     try:

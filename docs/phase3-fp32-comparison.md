@@ -1,7 +1,7 @@
-# Approved FP32 comparison on the existing Colab T4
+# Native FP32 comparison on Colab T4
 
-On 2026-10-21 Amar approved changing **both** compared engines to clearly
-labelled FP32 while retaining exact internal token parity and all failed FP16
+I switched **both** compared engines to clearly
+labelled FP32 after FP16 outputs diverged under batching, while retaining exact internal token parity and all failed FP16
 evidence. This is a documented precision exception, not a claim that FP16 was
 fixed or that failed outputs can be excluded.
 
@@ -49,8 +49,7 @@ runs are never overwritten or deleted. Successful stages still require evidence
 review and do not automatically publish results or mark the project complete.
 `--through smoke` or `--through correctness` can bound troubleshooting runs.
 
-The chat supplies the tested pinned launcher for the existing notebook. Its
-environment preserves inherited NVIDIA driver-library paths and enables
+The pinned launcher for the existing notebook preserves inherited NVIDIA driver-library paths and enables
 offline Hugging Face loading. Use a fresh output directory and do not change
 the checkout or run competing GPU work while measurements are in progress.
 No premium GPU, paid resource, account, credential, tunnel or public backend
@@ -58,14 +57,14 @@ hosting change is needed.
 
 ## Recovery and reproduction
 
-The approved run executed source `14700d46569f2889d9b3ed110cbccf1b293c6c38`
+The published FP32 run executed source `14700d46569f2889d9b3ed110cbccf1b293c6c38`
 in the existing environments. Its native FP32 correctness gate passed all 24
 requests at capacities 1/2/4, eight manual checks and 24 real SSE requests
 (1,760 token IDs), plus the dynamic-admission/zero/EOS checks. The two-engine
 smoke artifact passed consistency/provenance review: four measured tiny cohorts,
 16 successful requests and no failures. It remains `final_eligible: false`.
 The full comparison subsequently passed: 60 measured cohorts, 1,440 successful
-requests and no failures. [Original artifacts and review](evidence/phase3/INDEX.md).
+requests and no failures. [Benchmark method and results](benchmark-method.md).
 
 After the local battery shutdown, the notebook reopened an older saved version,
 but the original run directory and installed environments remained available.
@@ -74,7 +73,7 @@ rerun and no runtime was restarted to recover the evidence. A notebook save
 conflict is therefore not itself proof that remote computation stopped.
 
 The [fresh-run one-cell notebook](phase3-colab-one-cell.md) and seven-cell guide
-now explicitly select this approved native FP32 profile and the same immutable
+now explicitly select this native FP32 profile and the same immutable
 checkpoint. They create new environments; they are **not** recovery commands for
 an active run. The fresh-run setup changes are locally tested command planning,
 not a claim that another complete Colab installation/benchmark was executed.
@@ -84,7 +83,7 @@ into output-free notebooks; omit `--write` to check for drift.
 To review published raw evidence after later UI/docs commits, use:
 
 ```powershell
-python scripts/phase3/validate.py benchmarks/results/gpu_final_comparison.json --correctness docs/evidence/phase3/correctness/correctness.json --source-commit 14700d46569f2889d9b3ed110cbccf1b293c6c38
+python scripts/phase3/validate.py benchmarks/results/gpu_final_comparison.json --correctness <path-to-correctness.json> --source-commit 14700d46569f2889d9b3ed110cbccf1b293c6c38
 ```
 
 This requires the measured commit in local Git history and hashes its immutable

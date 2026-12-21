@@ -1,4 +1,4 @@
-"""Resume the approved FP32 comparison in existing venvs; never reinstall."""
+"""Resume the native FP32 comparison in existing venvs; never reinstall."""
 
 import argparse
 import hashlib

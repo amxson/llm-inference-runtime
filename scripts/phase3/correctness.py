@@ -184,7 +184,7 @@ def main():
         parser.error("Precision controls require the recorded math-full-reduction policy")
     experimental = args.numerical_experiment != "default" or args.diagnostic_fp32 or args.diagnostic_fp32_head
     if args.execution_policy != "fp16-sdpa" and experimental:
-        parser.error("Do not combine the approved execution policy with diagnostic overrides")
+        parser.error("Do not combine the fp32-math execution policy with diagnostic overrides")
     if args.output.exists():
         parser.error("Choose a new output file; prior evidence is immutable")
     selected = policy(args.execution_policy)

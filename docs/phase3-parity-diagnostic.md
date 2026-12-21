@@ -12,7 +12,7 @@ Run `scripts/phase3/diagnose_parity.py` using the **existing runtime venv**, wit
 `--prior` pointing to that run's `correctness.json` and `--output` a fresh ignored
 directory. Both `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` are required:
 weights/tokenizer are reused from the existing cache, with no package install
-or model download. The chat supplies a single pinned recovery/diagnostic cell.
+or model download. Use the single pinned recovery/diagnostic cell below.
 Do not restart the Colab runtime first. Missing environments/cache produce an
 error rather than silently reinstalling anything.
 
@@ -49,7 +49,7 @@ old mismatches, not benchmark evidence.
 
 ## One-cell execution in the existing Colab session
 
-Set `COMMIT` to the full diagnostic commit supplied in the chat. The default
+Set `COMMIT` to the target diagnostic commit SHA. The default
 fetches one recorded snapshot of main. This cell requires the prior run and
 its installed interpreter still to exist; it does not recreate either.
 
@@ -58,7 +58,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import os, subprocess, uuid
 
-COMMIT = None  # Full diagnostic commit supplied in the chat.
+COMMIT = None  # Optional: pin a specific diagnostic commit SHA.
 ROOT = Path("/content/llm-inference-runtime-phase3")
 PRIOR_ID = "20261021T080713847703Z-2ec61482"
 PRIOR = ROOT / "benchmark_results/phase3-colab" / PRIOR_ID / "correctness.json"

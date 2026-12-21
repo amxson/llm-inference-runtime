@@ -117,7 +117,7 @@ def validate_artifact(data, gate, provenance):
             if session["engine"] == "runtime":
                 validate_fp32_record(session["environment"])
                 if session["environment"].get("execution_policy") != "fp32-math":
-                    raise ValueError("Runtime did not report the approved FP32 policy")
+                    raise ValueError("Runtime did not report the expected fp32-math policy")
             else:
                 command = session["command"]
                 if (command[command.index("--dtype") + 1] != "float32" or "--enforce-eager" not in command or

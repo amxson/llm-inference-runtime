@@ -131,15 +131,15 @@ projection control is pending. It performs no installation or model download.
 
 ## One cell in the existing T4 session
 
-Set `COMMIT` to the full commit supplied in chat. Do not restart the session or
-rerun setup. Return the ZIP even when every profile fails.
+Set `COMMIT` to the target commit SHA. Do not restart the session or
+rerun setup. Keep the exported ZIP even when every profile fails.
 
 ```python
 from pathlib import Path
 from datetime import datetime, timezone
 import os, subprocess, uuid
 
-COMMIT = None  # Full projection-control commit supplied in chat.
+COMMIT = None  # Optional: pin a specific commit SHA.
 ROOT = Path("/content/llm-inference-runtime-phase3")
 PRIOR_ID = "20261021T080713847703Z-2ec61482"
 PRIOR = ROOT / "benchmark_results/phase3-colab" / PRIOR_ID / "correctness.json"

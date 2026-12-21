@@ -47,13 +47,13 @@ Both engines ran the same **Qwen2.5-0.5B** checkpoint in **FP32** on one **Tesla
 
 vLLM delivered higher throughput and lower median request latency at all three capacities. Increasing this runtime's capacity from 1 to 4 raised throughput from 29.36 to 76.78 tok/s and median request latency from 2.17 to 3.02 s. All 1,440 measured requests succeeded. The runtime matched its reference token IDs, and all 720 paired outputs matched across engines on this workload.
 
-I investigated a failed FP16 parity check after changing batch shape altered greedy token choices. The mismatch reproduced with exact cache collation and splitting at the affected steps. Near-tied FP16 scores pointed to numerical sensitivity. Both engines loaded the original weights directly in FP32 for the published comparison. The failed FP16 runs remain in the [evidence index](docs/evidence/phase3/INDEX.md#returned-parity-diagnostic).
+I investigated a failed FP16 parity check after changing batch shape altered greedy token choices. The mismatch reproduced with exact cache collation and splitting at the affected steps. Near-tied FP16 scores pointed to numerical sensitivity. I ran both engines in native FP32 for the published comparison. See [benchmark-method.md](docs/benchmark-method.md#why-the-comparison-ran-in-fp32) for the FP16 parity notes.
 
-[Benchmark command](docs/phase3-colab.md#cell-6--final-benchmark-and-validation) · [Raw GPU results](benchmarks/results/gpu_final_comparison.json) · [Benchmark limitations](#benchmark-limitations) · [One-cell Colab setup](docs/phase3-colab-one-cell.md) · [Full method and evidence](docs/evidence/phase3/INDEX.md)
+[Benchmark command](docs/phase3-colab.md#cell-6--final-benchmark-and-validation) · [Raw GPU results](benchmarks/results/gpu_final_comparison.json) · [Benchmark limitations](#benchmark-limitations) · [One-cell Colab setup](docs/phase3-colab-one-cell.md) · [Full method](docs/benchmark-method.md)
 
 ### Benchmark limitations
 
-Unmodified vLLM 0.17.1 used Triton attention in eager mode with prefix caching, CUDA graphs, and compilation disabled. These settings limit what the comparison says about a tuned vLLM deployment. The engines used different Transformers versions, and vLLM received pretokenized prompt IDs while this runtime tokenized HTTP text. One small model, GPU, and workload give exploratory tail measurements. See the [full report](docs/evidence/phase3/FINAL_REPORT.md#production-baseline-and-benchmark) for timing and memory definitions.
+Unmodified vLLM 0.17.1 used Triton attention in eager mode with prefix caching, CUDA graphs, and compilation disabled. These settings limit what the comparison says about a tuned vLLM deployment. The engines used different Transformers versions, and vLLM received pretokenized prompt IDs while this runtime tokenized HTTP text. One small model, GPU, and workload give exploratory tail measurements. See [docs/benchmark-method.md](docs/benchmark-method.md#workload-and-timing-definitions) for timing and memory definitions.
 
 The [CPU cache-length sweep](benchmarks/results/cache_length_sweep_cpu.json) and [CPU cached continuous-batching comparison](benchmarks/results/cached_continuous_batching_cpu.json) used separate workloads. The public profiler runs on CPU.
 
@@ -84,4 +84,4 @@ npm run build
 
 ## More detail
 
-[Architecture](docs/architecture.md) · [Postmortem](docs/postmortem.md) · [UI/deployment guide](docs/portfolio-ui.md) · [GPU evidence](docs/evidence/phase3/INDEX.md) · [CPU methodology](docs/finalization.md)
+[Architecture](docs/architecture.md) · [Postmortem](docs/postmortem.md) · [GPU benchmark method](docs/benchmark-method.md) · [CPU methodology](docs/finalization.md)

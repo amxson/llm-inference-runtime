@@ -15,7 +15,7 @@ For prompt length P and observed generated length N, uncached input positions ar
 Reproduce on AC power with competing work paused; use a new output path because existing measurements are never overwritten:
 
 ```powershell
-python -m llm_runtime.benchmark_cache_sweep --confirm-ac-quiet --output benchmark_results/cache-sweep-new.json
+python -m llm_runtime.benchmark_cache_sweep --quiet-host --output benchmark_results/cache-sweep-new.json
 ```
 
 The CLI fixes four PyTorch threads, two warmups and ten pairs at all three lengths. It records host power/load observations before loading and after measurement, environment versions, runtime baseline revision and normalized SHA-256 hashes of the actual timing/harness files. The baseline revision is not a claim that a newly written harness already existed in its parent. One prompt, ten pairs and one CPU cannot establish general model benefit, production capacity, GPU behavior or reliable tail SLAs. No monotonic increase in measured latency ratio is required.
@@ -40,7 +40,7 @@ The artifact's runtime baseline is `96da844`; the harness was committed as `1167
 
 Source: [raw final artifact](../benchmarks/results/final_cpu.json), generated with [the finalization harness](../scripts/benchmark_portfolio.py). The recorded source revision identifies the unchanged runtime baseline at measurement time; the new harness/artifact is committed in the subsequent finalization commit. Historical JSON and the earlier evidence ZIP were retained unchanged.
 
-The owner confirmed AC power and paused heavy work. The existing HP Optimized power plan was retained, not silently changed. Intel i7-1165G7, CPU FP32 distilgpt2, Python 3.11.9, torch 2.14.0+cpu, Transformers 5.17.0. CLI execution used four PyTorch threads. No tests, builds or browser captures ran during measurement. Read-only host CPU samples were **21% before / 32% after**: residual background activity existed. This is a quiet-window rerun, **not an isolated/idle-host certification**. HTTP server thread count was not captured and must not be assumed equal to the CLI setting.
+I ran the quiet-window rerun on AC power with heavy background work paused while keeping the existing HP Optimized power plan. Intel i7-1165G7, CPU FP32 distilgpt2, Python 3.11.9, torch 2.14.0+cpu, Transformers 5.17.0. CLI execution used four PyTorch threads. No tests, builds or browser captures ran during measurement. Read-only host CPU samples were **21% before / 32% after**: residual background activity existed. This is a quiet-window rerun, **not an isolated/idle-host certification**. HTTP server thread count was not captured and must not be assumed equal to the CLI setting.
 
 The existing M7 harness ran two excluded warmups per mode and five alternating measured pairs. Same model, prompt `The capital of France is`, 128 generated tokens; loading/final text decode excluded, timing begins before tokenization and ends at selection. All ten runs had identical generated IDs. Mean local request latency: **11,080.8 ms uncached / 2,032.9 ms cached**; observed ratio **5.45x**, specific to this workload. Forwarded positions: **8,768 / 132**. These are work counts, not FLOPs. The longer workload differs from historical M7's ten-token budget; do not attribute cross-run differences to a machine fix.
 

@@ -169,11 +169,12 @@ def run_benchmark(model, tokenizer, levels=(1, 2, 4), warmups=2, pairs=10, progr
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--confirm-ac-quiet", action="store_true")
+    parser.add_argument("--quiet-host", action="store_true", help="Confirm host is plugged in and idle")
+    parser.add_argument("--confirm-ac-quiet", dest="quiet_host", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if not args.confirm_ac_quiet:
-        parser.error("Confirm current AC power and quiet measurement window first.")
+    if not args.quiet_host:
+        parser.error("Confirm AC power and pause heavy work with --quiet-host.")
     if args.output.exists():
         parser.error("Output exists; prior measurements must not be overwritten.")
     root = Path(__file__).resolve().parents[2]
@@ -195,7 +196,7 @@ def main():
                               "platform": platform.platform(), "torch_thread_count": torch.get_num_threads(),
                               "torch_interop_thread_count": torch.get_num_interop_threads(),
                               "dtype": str(next(model.parameters()).dtype), "attention_implementation": model.config._attn_implementation},
-              "host": {"before": before, "after": host_observation(), "user_confirmed_ac_quiet": True,
+              "host": {"before": before, "after": host_observation(), "quiet_host": True,
                        "isolation": "No tests/builds/browser review during measurement; OS/background work not controlled."},
               "config": {"workload": [{"prompt": p, "max_new_tokens": n} for p, n in WORKLOAD],
                          "max_active": [1, 2, 4], "warmup_cohorts_per_mode_per_level": 2, "measured_pairs_per_level": 10,

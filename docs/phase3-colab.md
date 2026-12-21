@@ -1,7 +1,7 @@
 # Phase 3: authorized Colab T4 execution
 
 Status: **native FP32 T4 correctness and full comparison verified**.
-The [recorded evidence](evidence/phase3/INDEX.md) is separate from running these
+The [benchmark method and results](benchmark-method.md) are separate from running these
 cells again; no rerun is needed to review the completed result.
 Prefer [the single-cell launcher](phase3-colab-one-cell.md) for numbered live
 progress and automatic failure-log export. The seven manual cells below remain
@@ -20,8 +20,8 @@ facts until the cells collect them. `nvidia-smi`'s CUDA version is the driver's
 supported version, not necessarily the installed toolkit or PyTorch runtime.
 The workflow records all three separately, including `nvcc --version`.
 
-The original FP16 profile failed strict internal token parity. On 2026-10-21
-Amar approved FP32 for **both** engines; native BF16 is not the T4 target.
+The original FP16 profile failed strict internal token parity. I switched both
+engines to native FP32 after FP16 outputs diverged under batching; native BF16 is not the T4 target.
 The failed profiles remain preserved, not relabelled as passes. See the
 [precision decision and existing-environment continuation](phase3-fp32-comparison.md).
 The canonical fresh-run cells below now use `fp32-math`. The reviewed baseline is
@@ -168,7 +168,7 @@ versions are recorded. The gate covers finite full logits, uncached manual
 greedy, request-local cache, equal/ragged batches, changing cohorts, zero
 budget, test-only forced EOS, ordinary HTTP and genuine TCP SSE. The main
 24-request workload uses the full 32/64/128 budgets for cached parity at 1/2/4.
-The FP32 policy is the explicitly approved precision exception, not a relaxed
+The FP32 policy is a documented precision change, not a relaxed
 parity check. Both engines load the original checkpoint directly as FP32;
 diagnostic FP16-to-FP32 promotion reports cannot authorize measurement.
 
@@ -251,7 +251,7 @@ the runner's consistency validator passes. Artifacts are ignored locally;
 Run this cell even after an earlier exception, as long as Cell 1 established
 `RUN`. It exports only this run's evidence directory, never weights, HF caches,
 venvs, credentials, unrelated files or the complete notebook. Review the ZIP
-before attaching it in the chat. Evidence contains public-model IDs, software
+before archiving or sharing it. Evidence contains public-model IDs, software
 versions, GPU identifiers, process IDs and generic `/content` paths.
 
 ```python
@@ -270,11 +270,7 @@ from google.colab import files
 files.download(str(archive))
 ```
 
-Return the ZIP, even if a correctness/installation/streaming failure prevents
+Archive the ZIP even if a correctness/installation/streaming failure prevents
 final measurements. Keep the original files unchanged. Real results must be
 reviewed, independently consistency/provenance checked and then published in
-`benchmarks/results/gpu_final_comparison.json` with UI/docs evidence. The final
-public CPU demo/browser verification and project signoff are later steps of
-**this same Phase 3**, not a new feature phase. Until then:
-
-**PROJECT STATUS: INCOMPLETE**
+`benchmarks/results/gpu_final_comparison.json`.

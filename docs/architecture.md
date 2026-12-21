@@ -21,8 +21,8 @@ initialized Qwen2/GQA CPU tests exercise these mechanics. Separately, the native
 FP32 Qwen2.5-0.5B recording on a real T4 passes exact cached/continuous token
 parity for all 24 fixed prompts at capacities 1/2/4, manual checks, dynamic
 admission and HTTP/SSE. This proves that workload, not arbitrary-model support.
-The original FP16 failures remain recorded; FP32 was explicitly approved for
-both compared engines. Public Vercel inference and Replay remain CPU/distilgpt2,
+The original FP16 failures remain documented; I ran both compared engines in
+native FP32 after FP16 outputs diverged under batching. Public Vercel inference and Replay remain CPU/distilgpt2,
 separate from the GPU measurements. Full-forward inspection retains full
 logits; only explicit token loops request final-position logits.
 
@@ -193,4 +193,4 @@ python -m llm_runtime.benchmark_server --url http://127.0.0.1:8765 --concurrency
 python -m llm_runtime.benchmark_summary
 ```
 
-Base dependencies are torch and transformers; test extras add pytest/HTTPX and server extras add FastAPI/Uvicorn/HTTPX. Bounds are not a lockfile. First model load can take time/disk space; successful unauthenticated-Hub or Windows symlink warnings do not imply an inference error. Existing Starlette/HTTPX and quantization deprecation warnings remain visible. See the [UI guide](portfolio-ui.md) for frontend versions and [postmortem](postmortem.md) for experimental tradeoffs.
+Base dependencies are torch and transformers; test extras add pytest/HTTPX and server extras add FastAPI/Uvicorn/HTTPX. Bounds are not a lockfile. First model load can take time/disk space; successful unauthenticated-Hub or Windows symlink warnings do not imply an inference error. Existing Starlette/HTTPX and quantization deprecation warnings remain visible. See [benchmark-method.md](benchmark-method.md) for the GPU measurement protocol and [postmortem.md](postmortem.md) for experimental tradeoffs.
