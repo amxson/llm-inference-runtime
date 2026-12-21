@@ -51,6 +51,19 @@ I investigated a failed FP16 parity check after changing batch shape altered gre
 
 [Benchmark command](docs/phase3-colab.md#cell-6--final-benchmark-and-validation) · [Raw GPU results](benchmarks/results/gpu_final_comparison.json) · [Benchmark limitations](#benchmark-limitations) · [One-cell Colab setup](docs/phase3-colab-one-cell.md) · [Full method](docs/benchmark-method.md)
 
+### Where the time goes
+
+Profiling `CachedContinuousBatcher` on CPU (`distilgpt2`, 4 concurrent requests, 64 new tokens each, 3,449.7 ms decode wall time; see [profile_cpu.json](benchmarks/results/profile_cpu.json) and [scripts/profile_decode.py](scripts/profile_decode.py)) splits decode time across four phases:
+
+| Decode phase | Wall time (ms) | Share of decode time |
+| --- | ---: | ---: |
+| Model forward | 2,595.28 | 75.23% |
+| Cache collation (`collate_caches`) | 382.23 | 11.08% |
+| Cache split (`split_cache`) | 365.12 | 10.58% |
+| Sampling and scheduler overhead | 107.08 | 3.10% |
+
+Copying and slicing K/V tensors into padded batch caches takes 21.66% of CPU decode time here, which helps explain the gap to vLLM's paged attention block tables that read request caches in place without per-step copies.
+
 ### Benchmark limitations
 
 Unmodified vLLM 0.17.1 used Triton attention in eager mode with prefix caching, CUDA graphs, and compilation disabled. These settings limit what the comparison says about a tuned vLLM deployment. The engines used different Transformers versions, and vLLM received pretokenized prompt IDs while this runtime tokenized HTTP text. One small model, GPU, and workload give exploratory tail measurements. See [docs/benchmark-method.md](docs/benchmark-method.md#workload-and-timing-definitions) for timing and memory definitions.

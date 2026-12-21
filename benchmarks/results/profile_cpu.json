@@ -1,0 +1,71 @@
+{
+  "benchmark": "cpu_decode_phase_profile",
+  "timestamp_utc": "2026-12-21T20:36:36.659866+00:00",
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.17.0",
+    "torch_num_threads": 4
+  },
+  "config": {
+    "model": "distilgpt2",
+    "device": "cpu",
+    "concurrency": 4,
+    "max_new_tokens": 64,
+    "warmup_tokens": 8,
+    "prompts": [
+      "The capital of France is",
+      "An operating system manages memory and",
+      "When sunlight passes through a glass prism, the colors",
+      "The purpose of a scientific experiment is to test a hypothesis by"
+    ]
+  },
+  "counts": {
+    "prefill_steps": 1,
+    "decode_steps": 63,
+    "total_model_forwards": 64,
+    "total_generated_tokens": 256
+  },
+  "timing_ms": {
+    "total_wall_ms": 3594.561,
+    "prefill_wall_ms": 144.858,
+    "decode_wall_ms": 3449.703
+  },
+  "decode_phases": {
+    "model_forward": {
+      "ms": 2595.28,
+      "share_pct": 75.23
+    },
+    "cache_collation": {
+      "ms": 382.225,
+      "share_pct": 11.08
+    },
+    "cache_split": {
+      "ms": 365.12,
+      "share_pct": 10.58
+    },
+    "sampling_and_overhead": {
+      "ms": 107.078,
+      "share_pct": 3.1
+    }
+  },
+  "all_steps_phases": {
+    "model_forward": {
+      "ms": 2732.868,
+      "share_pct": 76.03
+    },
+    "cache_collation": {
+      "ms": 382.225,
+      "share_pct": 10.63
+    },
+    "cache_split": {
+      "ms": 369.904,
+      "share_pct": 10.29
+    },
+    "sampling_and_overhead": {
+      "ms": 109.565,
+      "share_pct": 3.05
+    }
+  }
+}
