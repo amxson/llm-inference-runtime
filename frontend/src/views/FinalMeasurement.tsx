@@ -225,23 +225,24 @@ export function FinalMeasurement({ artifact }: { artifact: Artifact }) {
         </table>
       </div>
       <p className="caption">
-        Worker step = dispatch + forward + observation overhead. Pooled
-        empirical quantiles use linear interpolation, not confidence bounds. One
-        machine/model/prompt, not production capacity. Host contention is a
-        hypothesis for historical anomalies, not proven causality.
+        Worker step = dispatch + forward + observation overhead. Host contention
+        is a hypothesis for earlier spikes, not proven causality.
       </p>
-      <div className="method-block mono">
-        {data.environment.model_name} · cpu · FP32 · CLI threads{" "}
-        {data.environment.torch_thread_count}
-        <br />
-        User-confirmed AC/quiet window · existing HP power plan retained · no
-        concurrent tests/builds
-        <br />
-        Residual background CPU load was observed; this is not an isolated-host
-        baseline. HTTP server thread count was not recorded.
-        <br />
-        Recorded {data.recorded_at_utc}
-      </div>
+      <details className="result-details">
+        <summary>Method and limits</summary>
+        <div className="method-block mono">
+          {data.environment.model_name} · cpu · FP32 · CLI threads{" "}
+          {data.environment.torch_thread_count}
+          <br />
+          Quiet-window run on AC power · existing HP power plan retained · no
+          concurrent tests or builds
+          <br />
+          Residual background CPU load was observed; this is not an
+          isolated-host baseline. HTTP server thread count was not recorded.
+          <br />
+          Recorded {data.recorded_at_utc}
+        </div>
+      </details>
       <p className="source-line">
         <a href={`${import.meta.env.BASE_URL}data/${artifact.name}`}>
           Final raw JSON

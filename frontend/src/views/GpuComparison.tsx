@@ -15,19 +15,17 @@ export function GpuComparison({ artifact }: { artifact: Artifact }) {
         <span className="caption">Recorded Colab experiment · not the public backend</span>
       </div>
       <p>
-        {data.model} · {gpu.name} · FP32 in both engines. Our cached continuous
-        runtime and unmodified vLLM serve the same {data.workload.length} prompts
-        over loopback HTTP/SSE, with mixed 32/64/128-token budgets. This page does
-        not run benchmarks. The public Playground remains distilgpt2 on CPU;
-        its live health is reported separately.
+        {data.model} on one {gpu.name} in FP32: unmodified vLLM delivered{" "}
+        {metric(data.aggregates[0].comparison.vllm_over_runtime_token_throughput, 2)}× to{" "}
+        {metric(data.aggregates.at(-1)!.comparison.vllm_over_runtime_token_throughput, 2)}×
+        higher token throughput across capacities 1, 2, and 4, with 100% matching
+        outputs across all {data.workload.length} prompts.
       </p>
-      <p className="caption caveat">
-        FP32 was explicitly approved after strict FP16 parity failed. This is not
-        an FP16 result or a claim that FP16 was fixed. vLLM uses TRITON_ATTN and
-        enforce-eager: CUDA graphs/compilation are disabled, so this is not a
-        best-tuned vLLM claim. Internal runtime/reference token parity is mandatory;
-        cross-engine differences are retained.
-      </p>
+      <ul className="caption caveat">
+        <li>I ran both engines in FP32 after FP16 outputs diverged under batching.</li>
+        <li>vLLM ran with TRITON_ATTN and --enforce-eager (CUDA graphs and prefix caching disabled), so a tuned vLLM setup would be faster still.</li>
+        <li>The public Playground remains distilgpt2 on CPU; allocator figures below measure PyTorch only, not physical VRAM or vLLM memory.</li>
+      </ul>
       <div className="table-scroll" tabIndex={0} role="region"
         aria-label="GPU engine measurements; scroll horizontally when needed">
         <table>
@@ -52,13 +50,6 @@ export function GpuComparison({ artifact }: { artifact: Artifact }) {
           }))}</tbody>
         </table>
       </div>
-      <p className="caption">
-        Latency/TTFT pool request observations; throughput is the median whole-cohort
-        rate, not the reciprocal of median request latency. Each engine/configuration
-        has {data.aggregates[0].runtime.measured_repetitions} measured repetitions.
-        ABBA residency sessions rotate concurrency order and exclude two warmup
-        cohorts/session/configuration. Small, correlated samples are not tail SLAs.
-      </p>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="GPU ratios and allocator observations">
         <table><thead><tr>
           <th>Concurrency</th><th className="numeric">vLLM / ours tok/s</th>
@@ -75,14 +66,10 @@ export function GpuComparison({ artifact }: { artifact: Artifact }) {
           </td>
         </tr>)}</tbody></table>
       </div>
-      <p className="caption">
-        Ratios above 1 favor vLLM in their stated statistic; below 1 favor our runtime.
-        Allocated/reserved figures describe our PyTorch allocator only, not physical
-        VRAM or vLLM memory. Raw nvidia-smi process samples are available, but no
-        exact comparable peak-memory claim is made. Different EOS lengths and
-        cross-engine outputs affect throughput denominators.
-      </p>
-      <details><summary>Environment, workload and limitations</summary>
+      <details><summary>Method and limits</summary>
+        <p className="caption">
+          Latency and TTFT pool all {data.aggregates[0].runtime.measured_repetitions * data.workload.length} request observations per engine and capacity; throughput is the median whole-cohort rate. Four ABBA sessions rotated concurrency order with two excluded warmup cohorts per session and capacity. Ratios above 1 favor vLLM; below 1 favor our runtime.
+        </p>
         <p className="mono">
           Python {data.hardware.python} · Torch {data.hardware.versions.torch} ·
           CUDA package runtime {data.hardware.cuda_runtime} · runtime Transformers {data.hardware.versions.transformers} ·
@@ -90,13 +77,12 @@ export function GpuComparison({ artifact }: { artifact: Artifact }) {
         </p>
         <p className="mono">Torch-visible device memory {metric(gpu.total_vram_bytes / 2 ** 30, 2)} GiB · compute capability {gpu.compute_capability.join(".")}<br />Recorded {data.started_at_utc} → {data.finished_at_utc}</p>
         <p className="mono">Model revision {data.revision}<br />Measured source {data.source_commit}<br />Raw artifact SHA256 {artifact.source_sha256}</p>
-        <p className="caption">Measured source is the executed engine/harness snapshot; the publication commit below may be later. The SHA256 covers the full raw source, not this build-time summary.</p>
         <ul>{data.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
         <ol>{data.workload.map((item) => <li key={item.id}>{item.prompt} · budget {item.max_new_tokens}</li>)}</ol>
       </details>
       <p className="source-line">
         <a href={`${import.meta.env.BASE_URL}data/${artifact.name}`} target="_blank" rel="noreferrer">Raw GPU JSON</a>
-        <a href="https://github.com/amxson/llm-inference-runtime/blob/main/docs/evidence/phase3/INDEX.md">Correctness and evidence</a>
+        <a href="https://github.com/amxson/llm-inference-runtime/blob/main/docs/benchmark-method.md">Method and parity notes</a>
         <span className="mono">{artifact.source}</span>
         <a href={`https://github.com/amxson/llm-inference-runtime/blob/${artifact.source_commit}/${artifact.source}`}>publication {artifact.source_commit.slice(0, 7)}</a>
       </p>

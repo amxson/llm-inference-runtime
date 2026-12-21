@@ -63,7 +63,7 @@ test("GPU view retains unfavorable ratios, precision caveats and separate public
   expect(screen.getAllByText("2.00×")).toHaveLength(3);
   expect(screen.getAllByText("3.00×")).toHaveLength(3);
   expect(screen.getAllByText("50.0%")).toHaveLength(3);
-  expect(screen.getByText(/FP32 was explicitly approved/)).toBeInTheDocument();
+  expect(screen.getByText(/I ran both engines in FP32 after FP16 outputs diverged under batching/)).toBeInTheDocument();
   expect(screen.getByText(/public Playground remains distilgpt2 on CPU/)).toBeInTheDocument();
   expect(screen.getByText(/not physical VRAM or vLLM memory/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Raw GPU JSON" })).toHaveAttribute("href", "/data/gpu_final_comparison.json");

@@ -270,13 +270,10 @@ export function BenchmarksView() {
           />
         </details>
       )}
-      <h2>Historical experiments / preserved evidence</h2>
+      <h2>Earlier CPU experiments</h2>
       <p className="caption caveat">
-        The following M5–M17 artifacts are historical, not preferred headline
-        timing. M7 and the M13 concurrency-one anomaly may be affected by host
-        contention; this is a hypothesis, not a proven diagnosis. The length
-        sweep above has different token budgets and is not a causal before/after
-        machine comparison.
+        These earlier CPU runs used shorter prompts and separate sessions, so
+        they are kept separate from the GPU and length-sweep headlines above.
       </p>
       <p className="finding">
         KV caching forwards{" "}
@@ -311,7 +308,7 @@ export function BenchmarksView() {
         <div className="section-title">
           <h2>Fig. 2 / Mean request latency</h2>
           <span className="caption">
-            Historical M7 paired modes · milliseconds
+            Paired CPU modes · milliseconds
           </span>
         </div>
         <svg
@@ -347,28 +344,31 @@ export function BenchmarksView() {
         </svg>
         <p className="caption">
           {metric(positionRatio, 2)}× fewer forwarded positions does not imply
-          the same latency ratio: cached steps still attend over prior K/V, and
-          fixed execution/Python overhead remains.
+          the same latency ratio because cached steps still attend over prior
+          K/V and pay Python overhead.
         </p>
-        <div className="method-block mono">
-          device {data.method.device} · model {data.method.model} · dtype — ·
-          threads {metric(data.method.threads)}
-          <br />
-          prompt {metric(data.method.promptTokens)} tok · generated{" "}
-          {metric(data.method.generatedTokens)} tok · warmup{" "}
-          {metric(data.method.warmups)}/mode · runs {metric(data.method.runs)}
-          /mode
-          <br />
-          statistic: mean · alternating paired order · load/final text decode
-          excluded · exact token parity
-        </div>
+        <details className="result-details">
+          <summary>Method and limits</summary>
+          <div className="method-block mono">
+            device {data.method.device} · model {data.method.model} · threads{" "}
+            {metric(data.method.threads)}
+            <br />
+            prompt {metric(data.method.promptTokens)} tok · generated{" "}
+            {metric(data.method.generatedTokens)} tok · warmup{" "}
+            {metric(data.method.warmups)}/mode · runs {metric(data.method.runs)}
+            /mode
+            <br />
+            statistic: mean · alternating paired order · load/final text decode
+            excluded · exact token parity
+          </div>
+        </details>
         <Source artifact={data.cache} />
         <ResultsTable rows={[data.uncached, data.cached]} />
       </section>
       <section className="instrument-section">
         <div className="section-title">
           <h2>Exploratory serving / concurrency result</h2>
-          <span className="caption">M13 · actual network HTTP/SSE</span>
+          <span className="caption">Loopback HTTP/SSE · distilgpt2 CPU</span>
         </div>
         <div className="table-scroll">
           <table>
@@ -411,24 +411,27 @@ export function BenchmarksView() {
       <section className="instrument-section">
         <div className="section-title">
           <h2>INT8 / smaller weight payload, changed output</h2>
-          <span className="caption">M15 · attention/MLP projections only</span>
+          <span className="caption">Attention and MLP projections only</span>
         </div>
         <p className="caveat warning-note">
           Generated output changed. This is not an equivalent-output
           optimization or a quality evaluation.
         </p>
         <ResultsTable rows={data.quantModes} weights />
-        <p className="caption">
-          Unique parameter/unpacked weight payload—not process RSS. Embeddings,
-          layer norms and tied output head stay FP32. Paired order, warmups and
-          workload are recorded below. Setup is excluded.
-        </p>
+        <details className="result-details">
+          <summary>Method and limits</summary>
+          <p className="caption">
+            Unique parameter/unpacked weight payload—not process RSS.
+            Embeddings, layer norms and tied output head stay FP32. Paired
+            order, warmups and workload are recorded below. Setup is excluded.
+          </p>
+        </details>
         <Source artifact={data.quant} />
       </section>
       <section className="instrument-section">
         <div className="section-title">
           <h2>Speculation / {metric(slower, 2)}% slower in this workload</h2>
-          <span className="caption">M16 · greedy draft/verify · uncached</span>
+          <span className="caption">Greedy draft/verify · uncached</span>
         </div>
         <p className="caveat">
           Accepted{" "}
@@ -442,19 +445,21 @@ export function BenchmarksView() {
           saved target calls.
         </p>
         <ResultsTable rows={data.specModes} />
-        <p className="caption">
-          Target/draft identifiers and paired workload are recorded below. Draft
-          overhead is included; loading/compatibility checks are excluded.
-          Compatibility does not guarantee useful acceptance.
-        </p>
+        <details className="result-details">
+          <summary>Method and limits</summary>
+          <p className="caption">
+            Target/draft identifiers and paired workload are recorded below.
+            Draft overhead is included; loading/compatibility checks are
+            excluded. Compatibility does not guarantee useful acceptance.
+          </p>
+        </details>
         <Source artifact={data.spec} />
       </section>
       <section className="instrument-section">
         <h2>Artifact register</h2>
         <p className="caption">
-          Experiments are separate runs, not a cross-milestone leaderboard.
-          Historical M5 is not M7's denominator. M17 aggregates measurements; it
-          does not create new ones.
+          Each JSON file comes from a separate experiment run with its own
+          workload and timing scope.
         </p>
         <table>
           <thead>

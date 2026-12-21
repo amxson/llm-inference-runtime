@@ -120,8 +120,8 @@ export function RuntimeView({
           </span>
         </div>
         <p>
-          One iteration axis. One request selection. Watch admission, shared
-          work, and completion.
+          Each column is one model call. Each row is one request: prefill (P),
+          decode (D), waiting, done.
         </p>
       </div>
       <div className="transport" aria-label="Trace transport">

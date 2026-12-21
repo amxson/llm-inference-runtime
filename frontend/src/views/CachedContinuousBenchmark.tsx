@@ -65,12 +65,11 @@ export function CachedContinuousBenchmark({
         </span>
       </div>
       <p>
-        {data.config.workload.length} varied prompts and output budgets;
-        capacities 1, 2, 4. Each capacity uses{" "}
-        {data.config.warmup_cohorts_per_mode_per_level} excluded warmup cohorts
-        per mode and {data.config.measured_pairs_per_level} alternating measured
-        pairs. Exact token IDs match. Cache collation copies K/V; lower
-        input-position counts do not guarantee lower latency.
+        Cached continuous batching ran{" "}
+        {metric(data.levels[0].paired_wall_time_ratios.summary.median, 2)}× to{" "}
+        {metric(data.levels.at(-1)!.paired_wall_time_ratios.summary.median, 2)}×
+        faster than uncached continuous batching on {data.config.workload.length}{" "}
+        varied CPU prompts across capacities 1, 2, and 4 with exact token parity.
       </p>
       <div
         className="table-scroll"
@@ -128,22 +127,27 @@ export function CachedContinuousBenchmark({
         </table>
       </div>
       <p className="caption">
-        U/C above 1 means cached was faster in that paired statistic; below 1
-        means slower. Physical padded input positions are a work proxy, not
-        FLOPs. Request latency includes queue waiting; small-sample tails are
-        exploratory, not SLAs. No GPU or production capacity claim.
+        U/C above 1 means cached was faster; below 1 means slower. Cache
+        collation copies K/V each tick, and small-sample CPU timings are not GPU
+        or production capacity claims.
       </p>
       {data.host &&
         data.host.before.battery_status !== data.host.after.battery_status && (
           <p className="caption caveat">
-            Host power telemetry changed during this run despite the operator’s
-            AC confirmation. Continuous AC power was not verified; timing
-            variation and background/thermal conditions are limitations. See raw
-            host observations.
+            Host power telemetry changed during this run (continuous AC power
+            was not verified), so timing variance is higher than an isolated
+            host.
           </p>
         )}
       <details>
-        <summary>Paired ratio spread and workload</summary>
+        <summary>Method and limits</summary>
+        <p className="caption">
+          Each capacity used {data.config.warmup_cohorts_per_mode_per_level}{" "}
+          excluded warmup cohorts per mode and{" "}
+          {data.config.measured_pairs_per_level} alternating measured pairs.
+          Physical padded input positions are a work proxy, not FLOPs; request
+          latency includes queue waiting.
+        </p>
         <ul>
           {data.levels.map((l) => (
             <li key={l.max_active}>

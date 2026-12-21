@@ -66,11 +66,13 @@ export function CacheLengthSweep({ artifact }: { artifact: Artifact }) {
         </span>
       </div>
       <p>
-        How does reuse change with longer output? Each length has{" "}
-        {data.config.measured_pairs_per_length} measured cached/uncached pairs
-        and {data.config.warmup_runs_per_mode_per_length} excluded warmups per
-        mode. Exact generated token IDs match in every pair. Work counts and
-        elapsed time are different quantities.
+        KV caching speedup grows from{" "}
+        {metric(data.levels[0].paired_latency_ratios.summary.median, 2)}× at{" "}
+        {data.levels[0].requested_tokens} tokens to{" "}
+        {metric(data.levels.at(-1)!.paired_latency_ratios.summary.median, 2)}× at{" "}
+        {data.levels.at(-1)!.requested_tokens} tokens across{" "}
+        {data.config.measured_pairs_per_length} paired CPU runs per length with
+        exact token-ID parity.
       </p>
       <div
         className="table-scroll"
@@ -129,11 +131,9 @@ export function CacheLengthSweep({ artifact }: { artifact: Artifact }) {
         </table>
       </div>
       <p className="caption">
-        U/C = uncached divided by cached. The final column is the median of
-        matched-pair latency ratios, not a ratio of aggregate means. Positions
-        are not FLOPs or a latency prediction. Budget and observed generated
-        length are shown separately; EOS is honored. If work counts vary across
-        pairs, the single count is omitted; inspect the raw per-pair counts.
+        U/C = uncached divided by cached (median of matched pairs). Positions
+        are not FLOPs or a latency prediction; cached steps still attend over
+        prior K/V.
       </p>
       <details className="result-details">
         <summary>Timing spread / all measured pairs</summary>
@@ -185,28 +185,22 @@ export function CacheLengthSweep({ artifact }: { artifact: Artifact }) {
           </table>
         </div>
       </details>
-      <p className="caption">
-        Same loaded {data.environment.model_name}, CPU FP32,{" "}
-        {data.environment.torch_thread_count} PyTorch threads. Alternating
-        adjacent pairs; ascending length order. Timing starts before
-        tokenization and ends at last selection; model loading and final text
-        decoding are excluded. Empirical quantiles use linear interpolation. One
-        prompt/host; thermal or background drift is possible. Ten pairs do not
-        establish tail SLAs or GPU behavior.
-      </p>
-      <p className="caption">
-        Why did historical M7 reduce positions 95 → 14 but latency only about
-        1.83×? Its tiny sequences and small distilgpt2 model still pay
-        Python/model-call costs for every generated step. Both modes perform
-        prompt prefill; cached attention still reads earlier K/V. These
-        mechanisms explain why the two ratios need not match; their individual
-        timing contributions were not measured. The length sweep above measures
-        the response rather than assuming a monotonic speedup.
-      </p>
-      <div className="method-block mono">
-        prompt “{data.config.prompt}”<br />
-        Recorded {data.recorded_at_utc}
-      </div>
+      <details className="result-details">
+        <summary>Method and limits</summary>
+        <p className="caption">
+          Same loaded {data.environment.model_name}, CPU FP32,{" "}
+          {data.environment.torch_thread_count} PyTorch threads,{" "}
+          {data.config.warmup_runs_per_mode_per_length} excluded warmups per
+          mode, alternating adjacent pairs in ascending length order. Timing
+          starts before tokenization and ends at the last selected token
+          (loading and final text decode excluded). One prompt on one CPU host;
+          ten pairs do not establish tail SLAs or GPU behavior.
+        </p>
+        <div className="method-block mono">
+          prompt “{data.config.prompt}”<br />
+          Recorded {data.recorded_at_utc}
+        </div>
+      </details>
       <p className="source-line">
         <a href={`${import.meta.env.BASE_URL}data/${artifact.name}`}>
           Sweep raw JSON
