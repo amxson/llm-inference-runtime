@@ -63,7 +63,7 @@ I investigated a failed FP16 parity check after changing batch shape altered gre
 
 ### Where the time goes
 
-Profiling `CachedContinuousBatcher` on CPU (`distilgpt2`, 4 concurrent requests, 64 new tokens each, 3,449.7 ms decode wall time; see [profile_cpu.json](benchmarks/results/profile_cpu.json) and [scripts/profile_decode.py](scripts/profile_decode.py)) splits decode time across four phases:
+Profiling `CachedContinuousBatcher` on CPU (`distilgpt2`, 4 concurrent requests, 64 new tokens each, 3,449.7 ms decode wall time; see [profile_cpu.json](benchmarks/results/profile_cpu.json) and [scripts/profile_decode.py](scripts/profile_decode.py)) splits decode time across four phases. This is one run on a laptop CPU, so treat the shares as approximate:
 
 | Decode phase | Wall time (ms) | Share of decode time |
 | --- | ---: | ---: |
@@ -72,7 +72,7 @@ Profiling `CachedContinuousBatcher` on CPU (`distilgpt2`, 4 concurrent requests,
 | Cache split (`split_cache`) | 365.12 | 10.58% |
 | Sampling and scheduler overhead | 107.08 | 3.10% |
 
-Copying and slicing K/V tensors into padded batch caches takes 21.66% of CPU decode time here, which helps explain the gap to vLLM's paged attention block tables that read request caches in place without per-step copies.
+Copying and slicing K/V tensors into padded batch caches took 21.66% of CPU decode time in this run. vLLM's paged attention avoids that per-step copy. I have not profiled the T4 run, so this does not measure how much of the GPU gap comes from copying.
 
 ### Benchmark limitations
 

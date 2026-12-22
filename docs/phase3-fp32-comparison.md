@@ -80,10 +80,13 @@ not a claim that another complete Colab installation/benchmark was executed.
 `node scripts/sync_phase3_notebooks.mjs --write` mechanically mirrors the guides
 into output-free notebooks; omit `--write` to check for drift.
 
-To review published raw evidence after later UI/docs commits, use:
+The correctness record and session logs are no longer in the working tree. They
+remain in Git history at `dfdf11e` under `docs/evidence/phase3/`. To review the
+published raw data after later UI/docs commits, use:
 
-```powershell
-python scripts/phase3/validate.py benchmarks/results/gpu_final_comparison.json --correctness <path-to-correctness.json> --source-commit 14700d46569f2889d9b3ed110cbccf1b293c6c38
+```bash
+git show dfdf11e:docs/evidence/phase3/correctness/correctness.json > correctness.json
+python scripts/phase3/validate.py benchmarks/results/gpu_final_comparison.json --correctness correctness.json --source-commit 14700d46569f2889d9b3ed110cbccf1b293c6c38
 ```
 
 This requires the measured commit in local Git history and hashes its immutable

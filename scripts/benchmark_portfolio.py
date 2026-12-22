@@ -9,13 +9,17 @@ import platform
 from pathlib import Path
 import statistics
 import subprocess
+import sys
 import time
 
 import httpx
 import torch
 
-from benchmarks.runners.benchmark_cache import run_comparison
-from llm_runtime.model_loader import load_model_and_tokenizer
+# The runners live outside the installed package, so add the repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from benchmarks.runners.benchmark_cache import run_comparison  # noqa: E402
+from llm_runtime.model_loader import load_model_and_tokenizer  # noqa: E402
 
 
 def distribution(values):
@@ -137,10 +141,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:8765")
-    parser.add_argument("--confirm-ac-quiet", action="store_true", help="Confirm AC power and pause heavy jobs before execution")
+    parser.add_argument("--quiet-host", action="store_true", help="Confirm host is plugged in and idle")
+    parser.add_argument("--confirm-ac-quiet", dest="quiet_host", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if not args.confirm_ac_quiet:
-        parser.error("Confirm AC power and a quiet run window with --confirm-ac-quiet; do not assume host isolation.")
+    if not args.quiet_host:
+        parser.error("Confirm AC power and a quiet run window with --quiet-host; do not assume host isolation.")
     result = run(args.base_url, warmups=2, runs=5, tokens=128)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf8")

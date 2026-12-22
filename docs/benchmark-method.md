@@ -54,7 +54,7 @@ Follow-up FP16 numerical probes (disabling reduced-precision FP16 GEMM reduction
 
 ## Limitations
 
-- vLLM ran with `--enforce-eager` and prefix caching disabled; tuned vLLM would be faster still.
+- vLLM ran with `--enforce-eager` and prefix caching disabled; I did not measure a tuned vLLM setup, which would likely be faster.
 - Both engines shared `torch 2.10.0+cu129` but used different `transformers` versions (`5.17.0` vs `4.57.6`), and vLLM received pretokenized prompt IDs while this runtime's HTTP endpoint tokenized text.
 - One small model (`0.5B`), one T4 GPU, and 240 correlated requests per level are exploratory measurements, not production capacity or tail-SLA guarantees.
 - The public profiler at [llm.amarasfaw.com](https://llm.amarasfaw.com/#/runtime) runs `distilgpt2` on CPU; GPU measurements are separate recorded artifacts.

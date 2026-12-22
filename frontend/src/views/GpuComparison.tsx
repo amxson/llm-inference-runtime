@@ -23,7 +23,7 @@ export function GpuComparison({ artifact }: { artifact: Artifact }) {
       </p>
       <ul className="caption caveat">
         <li>I ran both engines in FP32 after FP16 outputs diverged under batching.</li>
-        <li>vLLM ran with TRITON_ATTN and --enforce-eager (CUDA graphs and prefix caching disabled), so a tuned vLLM setup would be faster still.</li>
+        <li>vLLM ran with TRITON_ATTN and --enforce-eager (CUDA graphs and prefix caching disabled). A tuned vLLM setup was not measured and would likely be faster.</li>
         <li>The public Playground remains distilgpt2 on CPU; allocator figures below measure PyTorch only, not physical VRAM or vLLM memory.</li>
       </ul>
       <div className="table-scroll" tabIndex={0} role="region"

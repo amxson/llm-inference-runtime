@@ -82,7 +82,7 @@ $env:OMP_NUM_THREADS="4"
 $env:MKL_NUM_THREADS="4"
 python -m uvicorn llm_runtime.server:app --host 127.0.0.1 --port 8765
 # In another terminal, with the host on AC and heavy work paused:
-python scripts/benchmark_portfolio.py --confirm-ac-quiet --output benchmark_results/new-final-run.json
+python scripts/benchmark_portfolio.py --quiet-host --output benchmark_results/new-final-run.json
 ```
 
 Use a new output path to preserve the committed run. Do not run tests/builds/captures concurrently with measurement. Do not enable cached controls on the uncached HTTP server.
