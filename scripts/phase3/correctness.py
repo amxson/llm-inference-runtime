@@ -173,7 +173,7 @@ def main():
     parser.add_argument("--execution-policy", choices=tuple(POLICIES), default="fp16-sdpa")
     parser.add_argument("--numerical-experiment", default="default", choices=(
         "default", "sdpa-full-reduction", "math-full-reduction", "eager-full-reduction"),
-        help="Diagnostic only: nondefault reports cannot authorize a benchmark")
+        help="Diagnostic only: nondefault reports cannot be used for a benchmark")
     precision = parser.add_mutually_exclusive_group()
     precision.add_argument("--diagnostic-fp32", action="store_true",
                            help="FP32 sensitivity control only, never an FP16 benchmark gate")

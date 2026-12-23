@@ -18,7 +18,7 @@ def main():
         if not str(torch.__version__).startswith("2.10.0") or torch.version.cuda != "12.9":
             raise RuntimeError("Expected isolated torch 2.10.0+cu129, not Colab's base packages")
         if torch.cuda.get_device_capability() < (7, 5):
-            raise RuntimeError("This reviewed vLLM/T4 workflow requires compute capability >=7.5")
+            raise RuntimeError("This vLLM/T4 workflow requires compute capability >=7.5")
         # Actually execute FP16 CUDA, not just an availability boolean.
         with torch.inference_mode():
             matrix = torch.ones((32, 32), device="cuda", dtype=torch.float16)

@@ -48,7 +48,7 @@ def bootstrap_venv(directory, output):
 
 
 def resolved_constraints(report):
-    """Lock the binary package versions selected by pip's reviewed dry run."""
+    """Lock the binary package versions selected by pip's dry run."""
     return "".join(sorted(
         f"{entry['metadata']['name']}=={entry['metadata']['version']}\n"
         for entry in report["install"]

@@ -35,10 +35,10 @@ def test_profiles_are_explicit_and_default_is_unchanged(monkeypatch):
         correctness.configure_experiment("invented")
 
 
-def test_experiments_cannot_authorize_benchmarks():
+def test_experiments_cannot_be_used_for_benchmarks():
     for marker in ({"experiment_only": True}, {"numerical_experiment": "sdpa-full-reduction"},
                    {"diagnostic_fp32": True}, {"diagnostic_fp32_head": True}):
-        with pytest.raises(ValueError, match="cannot authorize"):
+        with pytest.raises(ValueError, match="cannot be used for benchmarks"):
             validate_gate({"status": "pass", **marker}, {}, [1, 2, 4])
 
 
@@ -131,7 +131,7 @@ def test_fp32_control_is_one_strict_explicitly_ineligible_worker(tmp_path):
     rows = probe_numerics.run_profiles(tmp_path, prior, execute, fp32_control=True)
     assert len(commands) == 1 and rows[0]["dtype"] == "float32"
     assert rows[0]["http_sse_passed"] and rows[0]["passing_capacities"] == [1, 2, 4]
-    with pytest.raises(ValueError, match="cannot authorize"):
+    with pytest.raises(ValueError, match="cannot be used for benchmarks"):
         validate_gate(json.loads((tmp_path / "math-fp32-control.json").read_text()), {}, [1, 2, 4])
 
 

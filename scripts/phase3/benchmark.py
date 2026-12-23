@@ -53,7 +53,7 @@ class ExternalMemorySampler:
 @contextmanager
 def server(command, log_path, port):
     if sys.platform != "linux":
-        raise RuntimeError("This workflow targets the authorized Linux/CUDA Colab host.")
+        raise RuntimeError("This workflow targets a Linux/CUDA Colab host.")
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", port))  # Refuse occupied ports; never kill another server.
     with Path(log_path).open("x", encoding="utf8") as log:
@@ -172,7 +172,7 @@ def aggregate(rows, capacities):
 def validate_gate(gate, provenance, capacities):
     if (gate.get("experiment_only") or gate.get("diagnostic_fp32") or gate.get("diagnostic_fp32_head") or
             gate.get("numerical_experiment", "default") != "default"):
-        raise ValueError("Numerical experiment reports cannot authorize benchmarks; serving policy must be reconciled first")
+        raise ValueError("Numerical experiment reports cannot be used for benchmarks; serving policy must be reconciled first")
     if gate.get("status") != "pass" or not gate.get("environment", {}).get("cuda_available"):
         raise ValueError("A passing REAL CUDA correctness artifact is required")
     if gate["source_commit"] != provenance["source_commit"] or gate["source_file_sha256"] != provenance["source_file_sha256"]:
@@ -243,7 +243,7 @@ async def run(args, gate, provenance):
     if result["execution_policy"] == "fp32-math":
         result["limitations"].extend([
             "Both engines ran in native FP32 after repeated strict FP16 parity failures; this is NOT an FP16 performance result or a claim that FP16 was fixed.",
-            "Both engines load the original pinned checkpoint directly as FP32. Earlier promoted-FP16-weight controls cannot authorize this run.",
+            "Both engines load the original pinned checkpoint directly as FP32. Earlier promoted-FP16-weight controls do not count for this run.",
             "Our attention is math-only SDPA. vLLM uses its unmodified TRITON_ATTN backend with --enforce-eager (CUDA graphs/compilation disabled); not a best-tuned production-engine claim."])
     try:
         # ABBA: each engine gets early/late residency. Config order rotates too.
@@ -271,7 +271,7 @@ async def run(args, gate, provenance):
                     session["models"] = await probe(base_url, "GET", "/v1/models")
                     session["version"] = await probe(base_url, "GET", "/version")
                     if session["environment"]["versions"]["vllm"] != "0.17.1":
-                        raise ValueError("Expected the reviewed vLLM 0.17.1 environment")
+                        raise ValueError("Expected the pinned vLLM 0.17.1 environment")
                 half = args.repetitions // 2
                 repetition_range = range(half) if session_index < 2 else range(half, args.repetitions)
                 for capacity in order:

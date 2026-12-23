@@ -2,7 +2,7 @@
 
 I switched **both** compared engines to clearly
 labelled FP32 after FP16 outputs diverged under batching, while retaining exact internal token parity and all failed FP16
-evidence. This is a documented precision exception, not a claim that FP16 was
+evidence. This is a documented change of precision, not a claim that FP16 was
 fixed or that failed outputs can be excluded.
 
 The final FP16/head-only control from `a78bbb1` failed the short uncached/manual
@@ -10,7 +10,7 @@ check for request-02, before batching or HTTP checks. All three archive hashes
 and 39 source hashes matched. ZIP SHA256:
 `3d42e264bb58a89b123a5c063141152840b9a6f75f3bb87c2c26ba586f08ef27`.
 The earlier full-FP32 control passed the fixed workload, but loaded FP16 and
-promoted its rounded values; that diagnostic cannot authorize this benchmark.
+promoted its rounded values; that diagnostic does not count for this benchmark.
 
 ## Shared policy
 
@@ -23,7 +23,7 @@ The ordinary public CPU/distilgpt2 demo and runtime implementation are unchanged
 Unmodified vLLM 0.17.1 loads the same checkpoint/revision directly as FP32, uses
 `TRITON_ATTN`, disables prefix caching, caps context at 2048 and uses
 `--enforce-eager`. CUDA graphs/compile optimizations are therefore disabled in
-this comparison; do not describe this configuration as best-tuned vLLM.
+this comparison; this is not a best-tuned vLLM configuration.
 Its pinned source declares [FP32 support in Triton attention](https://github.com/vllm-project/vllm/blob/v0.17.1/vllm/v1/attention/backends/triton_attn.py)
 and [FP32 support on Turing GPUs](https://github.com/vllm-project/vllm/blob/v0.17.1/vllm/platforms/cuda.py).
 Declarations are preflight checks, not proof that actual T4 inference works.
@@ -45,15 +45,14 @@ inventory, original runtime source hashes and cached model revision, then runs:
 5. Strict raw-artifact validation and a SHA256-manifest ZIP.
 
 Any error stops later stages and exports the available logs/reports. Previous
-runs are never overwritten or deleted. Successful stages still require evidence
-review and do not automatically publish results or mark the project complete.
+runs are never overwritten or deleted. Successful stages do not publish
+results automatically; I check the evidence first.
 `--through smoke` or `--through correctness` can bound troubleshooting runs.
 
 The pinned launcher for the existing notebook preserves inherited NVIDIA driver-library paths and enables
 offline Hugging Face loading. Use a fresh output directory and do not change
 the checkout or run competing GPU work while measurements are in progress.
-No premium GPU, paid resource, account, credential, tunnel or public backend
-hosting change is needed.
+No premium GPU, paid resource, credential or tunnel is needed.
 
 ## Recovery and reproduction
 

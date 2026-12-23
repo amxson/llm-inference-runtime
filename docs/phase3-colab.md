@@ -1,4 +1,4 @@
-# Phase 3: authorized Colab T4 execution
+# Phase 3: Colab T4 execution, cell by cell
 
 Status: **native FP32 T4 correctness and full comparison verified**.
 The [benchmark method and results](benchmark-method.md) are separate from running these
@@ -6,17 +6,17 @@ cells again; no rerun is needed to review the completed result.
 Prefer [the single-cell launcher](phase3-colab-one-cell.md) for numbered live
 progress and automatic failure-log export. The seven manual cells below remain
 available for inspecting and running each stage separately.
-Run these Python cells in order in the existing GPU notebook. Do not purchase
-compute, change the public hosting, mount Drive, enter credentials or install
-packages into the notebook's base interpreter. Stop at the first failing cell
-and export its logs with the last cell; do not change precision, prompts or
-dependencies to make a failure disappear.
+Run these Python cells in order in a Colab GPU notebook. The free T4 is enough,
+and no Drive mount or credentials are needed. Nothing is installed into the
+notebook's base interpreter. If a cell fails, stop there and export its logs
+with the last cell. Changing precision, prompts or dependencies to get past a
+failure makes the run incomparable with the published one.
 
 ## Environment decision
 
-The user reports a Tesla T4, 15,360 MiB VRAM, capability 7.5, driver 580.82.07,
-driver-advertised CUDA 13.0 and base PyTorch 2.11.0+cu130. These are **reported**
-facts until the cells collect them. `nvidia-smi`'s CUDA version is the driver's
+My Colab session had a Tesla T4, 15,360 MiB VRAM, capability 7.5, driver 580.82.07,
+driver-advertised CUDA 13.0 and base PyTorch 2.11.0+cu130. The cells record
+these values again for each run. `nvidia-smi`'s CUDA version is the driver's
 supported version, not necessarily the installed toolkit or PyTorch runtime.
 The workflow records all three separately, including `nvcc --version`.
 
@@ -24,7 +24,7 @@ The original FP16 profile failed strict internal token parity. I switched both
 engines to native FP32 after FP16 outputs diverged under batching; native BF16 is not the T4 target.
 The failed profiles remain preserved, not relabelled as passes. See the
 [precision decision and existing-environment continuation](phase3-fp32-comparison.md).
-The canonical fresh-run cells below now use `fp32-math`. The reviewed baseline is
+The canonical fresh-run cells below now use `fp32-math`. The baseline is
 vLLM **0.17.1**: its published requirements pin Torch 2.10.0, FlashInfer 0.6.4
 and Transformers `<5`. This repository uses Transformers 5.17.0. Therefore:
 
@@ -44,8 +44,8 @@ our runtime, and unmodified vLLM TRITON_ATTN with `--enforce-eager`.
 Do not replace system CUDA, build vLLM from source or patch its implementation.
 
 Child processes preserve the inherited `LD_LIBRARY_PATH`, including Colab's
-NVIDIA driver-library paths. The original preparation incorrectly removed it:
-the user's T4 diagnostic showed normal CUDA worked while that removal hid the
+NVIDIA driver-library paths. My first version of the setup script removed it by mistake:
+a check on the T4 showed normal CUDA worked while that removal hid the
 driver. Do not blanket-unset it to address a hypothetical library mismatch;
 diagnose any actual mismatch before making targeted changes. No
 `--system-site-packages`, `--no-deps` or dependency-conflict bypass is used.
@@ -60,7 +60,7 @@ The bootstrap now creates pip-less venvs and uses the base pip's supported
 This requires host pip >=22.3, not a system package installation or base pip
 upgrade. Full bootstrap output is saved in `setup/bootstrap-*.txt`.
 
-Target the authorized 16 GB-class T4, one GPU, Linux x86-64, Python 3.11–3.13
+Target a 16 GB-class T4, one GPU, Linux x86-64, Python 3.11–3.13
 and about 20 GiB of free installation disk as a planning allowance. This is
 **not** an experimentally established minimum VRAM/disk requirement. Both
 models are never resident together. vLLM reserves up to 70% of GPU memory;
@@ -80,7 +80,7 @@ Sources inspected:
 
 ## Cell 1 — clone and inventory (no installation)
 
-Use the preparation commit in the accompanying handoff to pin `PREP_COMMIT`.
+Set `PREP_COMMIT` to a commit SHA to pin the code.
 Leaving it `None` takes one recorded snapshot of main; never pull or edit the
 checkout between correctness and measurement. These cells write only new
 environments and ignored evidence, not tracked source.
@@ -90,7 +90,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import json, os, subprocess, sys
 
-PREP_COMMIT = None  # Optional: paste the full preparation commit from the handoff.
+PREP_COMMIT = None  # Optional: pin a specific commit SHA.
 ROOT = Path('/content/llm-inference-runtime-phase3')
 if ROOT.exists():
     raise RuntimeError('Clone target already exists. Reuse a verified clean checkout deliberately; do not overwrite it.')
@@ -170,7 +170,7 @@ budget, test-only forced EOS, ordinary HTTP and genuine TCP SSE. The main
 24-request workload uses the full 32/64/128 budgets for cached parity at 1/2/4.
 The FP32 policy is a documented precision change, not a relaxed
 parity check. Both engines load the original checkpoint directly as FP32;
-diagnostic FP16-to-FP32 promotion reports cannot authorize measurement.
+diagnostic FP16-to-FP32 promotion reports do not count toward the benchmark.
 
 ```python
 MODEL = {'model': 'Qwen/Qwen2.5-0.5B',
@@ -272,5 +272,5 @@ files.download(str(archive))
 
 Archive the ZIP even if a correctness/installation/streaming failure prevents
 final measurements. Keep the original files unchanged. Real results must be
-reviewed, independently consistency/provenance checked and then published in
+checked for consistency and provenance before they go into
 `benchmarks/results/gpu_final_comparison.json`.

@@ -1,12 +1,12 @@
 # FP16 batch-parity diagnostic — not a correctness pass
 
-The returned `20261021T080713847703Z-2ec61482` evidence bundle passed installation,
+The `20261021T080713847703Z-2ec61482` evidence bundle passed installation,
 both FP16 CUDA matmul preflights and 203 tests. Real Qwen2.5-0.5B execution on
 the T4 matched all 24 independent cached outputs at capacity 1. Capacity 2
 differed for request-01 at generated token 36 and request-18 at token 29.
 Capacity 4, real GPU HTTP/SSE and production-engine inference were not reached.
 All 35 archive-manifest hashes and all 37 recorded source hashes were checked
-locally against the submitted run; no artifact has been promoted to a result.
+locally against that run; none of it is published as a result.
 
 Run `scripts/phase3/diagnose_parity.py` using the **existing runtime venv**, with
 `--prior` pointing to that run's `correctness.json` and `--output` a fresh ignored
@@ -41,8 +41,8 @@ not a tolerance-based replacement for the required token equality. A failed
 reproduction is explicitly labelled, never presented as a fix.
 
 The JSON/text evidence ZIP is created automatically, including partial error
-reports when possible. Return it for analysis; do not resume the full benchmark
-or edit the old correctness artifact. The returned T4 diagnostic reproduced
+reports when possible. Check it before resuming the full benchmark,
+and leave the old correctness artifact unedited. The T4 diagnostic reproduced
 both mismatches; see [the analysis and bounded next experiment](phase3-numerics-probe.md).
 Local tests use tiny randomly initialized CPU models and clearly synthetic
 old mismatches, not benchmark evidence.
@@ -64,7 +64,7 @@ PRIOR_ID = "20261021T080713847703Z-2ec61482"
 PRIOR = ROOT / "benchmark_results/phase3-colab" / PRIOR_ID / "correctness.json"
 PYTHON = Path("/content/phase3-envs") / PRIOR_ID / "runtime/bin/python"
 if not PRIOR.is_file() or not PYTHON.is_file():
-    raise RuntimeError("The original run/environment is unavailable. Stop and tell me; do not reinstall.")
+    raise RuntimeError("The original run/environment is unavailable. Rerun the setup first.")
 
 ENV = os.environ.copy()
 ENV.update(PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
@@ -90,6 +90,6 @@ if archive.exists():
     from google.colab import files
     files.download(str(archive))
 if result:
-    raise RuntimeError("Diagnostic stopped. Return the downloaded ZIP or console output.")
-print("Diagnostic captured. Return the ZIP; do not resume the benchmark yet.")
+    raise RuntimeError("Diagnostic stopped. Check the downloaded ZIP or console output.")
+print("Diagnostic captured. Check the ZIP before resuming the benchmark.")
 ```

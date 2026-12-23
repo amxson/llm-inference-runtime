@@ -21,7 +21,7 @@ def check_existing_run(prior, runtime, production, provenance):
             production["versions"]["transformers"] != "4.57.6"):
         raise ValueError("Existing production environment differs; stop, do not reinstall")
     if runtime["gpus"] != production["gpus"] or runtime["gpus"] != prior["environment"]["gpus"]:
-        raise ValueError("GPU inventory differs from the reviewed T4 run")
+        raise ValueError("GPU inventory differs from the recorded T4 run")
     for name, digest in prior["source_file_sha256"].items():
         if (name.startswith("src/") or name == "pyproject.toml") and provenance["source_file_sha256"].get(name) != digest:
             raise ValueError(f"Runtime source unexpectedly changed: {name}")
@@ -83,7 +83,7 @@ def main():
                 execute([runtime_python, "scripts/phase3/validate.py", args.output / "comparison/gpu_final_comparison.json",
                          "--correctness", args.output / "correctness.json"], "validation.txt", "Validate raw measured evidence")
         report["status"] = "pass"
-        print("Requested stages passed. Evidence still requires review; project not marked complete.", flush=True)
+        print("Requested stages passed. Check the evidence before publishing it.", flush=True)
     except BaseException as error:
         report["status"], report["failed_stage"] = "fail", stage
         report["error"] = f"{type(error).__name__}: {error}"

@@ -53,7 +53,7 @@ def verify_resolution(directory):
                     for entry in report["install"]}
         if any(selected.get(package) != version for package, version in pins.items()):
             raise RuntimeError(f"Unexpected {name} package resolution; stop before installing: {selected}")
-        print(f"Reviewed pins matched for {name}: {pins}", flush=True)
+        print(f"Pins matched for {name}: {pins}", flush=True)
 
 
 def export_evidence(directory):
@@ -139,7 +139,7 @@ def main():
                     execute([runtime_python, "scripts/phase3/validate.py", args.output / "comparison/gpu_final_comparison.json",
                              "--correctness", args.output / "correctness.json"], "validation.txt", "Validate measured evidence")
         status["status"] = "pass"
-        print(f"\nRequested stages passed: {args.through}. Remote evidence still needs review; project NOT marked complete.", flush=True)
+        print(f"\nRequested stages passed: {args.through}. Check the evidence before publishing it.", flush=True)
     except BaseException as error:
         status["status"] = "fail"
         status["failed_stage"] = stage

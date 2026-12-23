@@ -31,8 +31,8 @@ for (const path of paths) {
         match[1].trim() !== "none" &&
         match[1].trim() !== "0 8px 24px rgb(0 0 0 / 0.45)"
       )
-        failures.push(`${path}: unapproved shadow`);
-    const approved = new Set([
+        failures.push(`${path}: unexpected shadow`);
+    const allowed = new Set([
       "#0e0f10",
       "#151618",
       "#1b1c1f",
@@ -52,8 +52,8 @@ for (const path of paths) {
       "#e35f4c",
     ]);
     for (const color of source.matchAll(/#[a-f\d]{6}\b/gi))
-      if (!approved.has(color[0].toLowerCase()))
-        failures.push(`${path}: unapproved color ${color[0]}`);
+      if (!allowed.has(color[0].toLowerCase()))
+        failures.push(`${path}: unexpected color ${color[0]}`);
   }
 }
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
@@ -69,5 +69,5 @@ if (failures.length) {
   process.exitCode = 1;
 } else
   console.log(
-    `Trace static design audit passed: ${paths.length} visual source files; approved palette, weights, radii, shadows; no decorative UI/icon/chart dependency.`,
+    `Trace static design audit passed: ${paths.length} visual source files; allowed palette, weights, radii, shadows; no decorative UI/icon/chart dependency.`,
   );

@@ -84,7 +84,7 @@ Production engines additionally need integrated cache layouts/kernels, high-util
 
 The earlier CPU-only review left GPU memory measurement open; Phase 3 now records allocator statistics and sampled process memory below. Memory-aware admission/eviction, quantization quality/API migration, a better speculative draft/cache rollback, authentication, delivery/backpressure policy and multi-process coordination remain outside the completed scope.
 
-These are limitations, not a new roadmap. No stretch mechanisms are started.
+I do not plan to add these here.
 
 ## GPU / production-engine comparison
 
@@ -129,6 +129,6 @@ are reported as allocated/reserved, not physical VRAM savings.
 
 Closing the remaining gap would require increasingly specialized layouts,
 memory/kernel work, profiling and possibly distributed execution. This project
-stops here: it demonstrates core runtime mechanisms and measures them against a
-production engine. There is no Phase 4. Public CPU serving stays separate from
+stops here. It demonstrates core runtime mechanisms and measures them against a
+production engine. Public CPU serving stays separate from
 the recorded T4 experiment. [Raw data and methods](benchmark-method.md).

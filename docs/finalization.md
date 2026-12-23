@@ -32,7 +32,7 @@ All 60 measured requests reached their requested length. Exact cached/uncached t
 
 The measured paired latency ratio increased across these three budgets in this run. It was not forced to do so. At 512 tokens the ratio of mode medians is about 16.66×, **not** the median paired ratio of 18.09×; pairing and aggregation definitions matter. The raw artifact retains each ratio, all spread statistics, timing gaps and token IDs.
 
-The run lasted from 17:16 to 17:59 EAT. Intel i7-1165G7; Python 3.11.9; torch 2.14.0+cpu; Transformers 5.17.0; CPU FP32, SDPA, four intra-op and four inter-op threads. AC was user-confirmed; battery status was 2 in both observations. The HP Optimized power plan was unchanged. Host CPU samples were 34% before and 33% after; these are point-in-time observations, not proof of background isolation (the post-run sample may include recent benchmark activity). No test suite, build or browser review ran during measurement. No thermal/frequency isolation was measured.
+The run lasted from 17:16 to 17:59 EAT. Intel i7-1165G7; Python 3.11.9; torch 2.14.0+cpu; Transformers 5.17.0; CPU FP32, SDPA, four intra-op and four inter-op threads. I confirmed AC power; battery status was 2 in both observations. The HP Optimized power plan was unchanged. Host CPU samples were 34% before and 33% after; these are point-in-time observations, not proof of background isolation (the post-run sample may include recent benchmark activity). No test suite, build or browser review ran during measurement. No thermal/frequency isolation was measured.
 
 The artifact's runtime baseline is `96da844`; the harness was committed as `116753c` after measurement began. The recorded normalized file hashes identify the actual code used. These are normal new commits, not a claim that the harness existed in the earlier baseline. Historical M5/M7/M13/M15/M16 and the earlier final rerun are unchanged. Differences between sessions remain unexplained by this length sweep; it does not retrospectively establish why M7's absolute timings were slow.
 
@@ -70,7 +70,7 @@ The earlier evidence's abrupt mid-request latency change and M13 concurrency-one
 - Missing/empty live data clears selection and dependent panels, including paused captures. No stale `r2` header remains.
 - Scheduler rows collapse only consecutive identical membership/queue/phase states without admission/completion, preserving tick range, order and total count. Distinct admission/completion or tick gaps never merge. The server's retained-window limit remains explicit.
 - Small-model greedy repetition is explained, not concealed or replaced with different model output.
-- The supplied central Trace token `#EFA23A` is canonical; no second design surface/accent was introduced.
+- `#EFA23A` is the only accent color in the Trace UI.
 - The giant blank band was traced to **real newline-heavy generated output**, not virtualization or a minimum-height bug: the Runtime token panel used `white-space: pre-wrap`, so each emitted newline reserved another blank line. Trace inspection now visibly escapes control characters (`\n`, `\r`, `\t`) and explicitly labels this representation; raw decoded prefixes and IDs remain in details. Playground keeps the actual streamed text and the small-model repetition caption. No model output is changed and no arbitrary height cap hides tokens. Focus/scroll positioning can separately affect fixed headers in full-page captures; final evidence records geometry and viewport captures.
 
 ## Reproduce

@@ -7,7 +7,7 @@ Both engines use the native FP32 profile after the retained FP16
 failures; internal exact token parity is still mandatory. vLLM uses unmodified
 TRITON_ATTN with enforce-eager, not a best-tuned production configuration.
 
-Use this instead of the seven manual cells, in the existing authorized T4
+Use this instead of the seven manual cells, in a Colab T4
 notebook. It is self-contained: do not rerun the old Cell 1 or restart the
 runtime first. Existing clean clones are updated without discarding tracked
 changes; failed environments and evidence are left untouched. Every attempt
@@ -17,14 +17,14 @@ uses fresh output/environment paths. Set `STOP_AFTER` to `setup`, `correctness`,
 The same guarded scripts perform numbered stages, with live output and a
 30-second heartbeat while a stage is quiet. Base Colab packages and driver
 library paths are preserved. No apt install, base pip upgrade, premium GPU,
-public tunnel or paid infrastructure is requested. The new venv bootstrap
+public tunnel or paid infrastructure is needed. The new venv bootstrap
 does not use the failing `ensurepip` step.
 
 For an exact code snapshot set `COMMIT` to the target commit SHA.
 The default takes one recorded snapshot of `origin/main` before execution.
 Once execution starts, do not edit or update the checkout. If a stage fails,
 later stages stop and the launcher exports the available JSON/text evidence.
-Review and return that ZIP; it is not automatically committed or published.
+Check that ZIP yourself; nothing is committed or published automatically.
 Stopping the entire runtime can prevent export, so download available evidence
 before disconnecting it. GPU compatibility/results are not assumed from local
 tests: real Colab execution remains required.

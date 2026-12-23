@@ -2,8 +2,8 @@
 
 ## Design before implementation
 
-Inspected locally: Transformers 5.17.0 `cache_utils.py`, GPT-2
-`modeling_gpt2.py`, and the existing request/scheduler/batching/server code.
+I read the Transformers 5.17.0 `cache_utils.py`, GPT-2
+`modeling_gpt2.py`, and the existing request/scheduler/batching/server code first.
 `DynamicCache` iterates layer `(keys, values, optional_sliding_window)` tuples
 and accepts layer tensors through its documented `ddp_cache_data` constructor.
 Tensors have shape `[batch, heads, history, head_dim]`. `update` appends along
