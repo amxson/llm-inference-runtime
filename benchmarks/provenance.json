@@ -58,5 +58,11 @@
     "source": "benchmarks/results/m7_cached_vs_uncached_cpu.json",
     "source_commit": "0d818c505f4c8ca9dd8b127fa713c3167dffdb91",
     "source_sha256": "8937ed0650b410700406cfe80994b660693e5cac2386cd12ca06ceb8cccad5e6"
+  },
+  {
+    "name": "profile_cpu.json",
+    "source": "benchmarks/results/profile_cpu.json",
+    "source_commit": "dfccb30f742072e7c2cc7c3615ee4cd5f0c25969",
+    "source_sha256": "79aa4a0c3de6db8c3d086e17151db01762845924693cd6f05879d41340771c56"
   }
 ]
